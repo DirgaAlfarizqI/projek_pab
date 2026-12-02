@@ -234,6 +234,7 @@ class AppFormDialogs {
                                 areaUnit: selectedUnit,
                                 notes: notesCtrl.text.trim(),
                                 photoPath: selectedPhotoPath,
+                                clearPhotoPath: selectedPhotoPath == null,
                                 isDemo: false,
                               );
                               await AppDataService().updatePlot(updated);
@@ -1408,6 +1409,14 @@ class AppFormDialogs {
                                 DropdownMenuItem(
                                   value: 'unit',
                                   child: Text('unit'),
+                                ),
+                                DropdownMenuItem(
+                                  value: 'orang',
+                                  child: Text('orang'),
+                                ),
+                                DropdownMenuItem(
+                                  value: 'porsi',
+                                  child: Text('porsi'),
                                 ),
                               ],
                               onChanged: effectiveTakeFromStock

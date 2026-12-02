@@ -34,21 +34,11 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
 
   Color _categoryBgColor(String cat) {
     final c = cat.toLowerCase();
-    if (c.contains('pupuk')) return const Color(0xFFE3F2FD);
     if (c.contains('benih')) return AppTheme.cornYellowLight;
-    if (c.contains('tenaga') || c.contains('panen')) {
-      return const Color(0xFFFFF3E0);
-    }
     return AppTheme.lightLeafGreen;
   }
 
   Color _categoryIconColor(String cat) {
-    final c = cat.toLowerCase();
-    if (c.contains('pupuk')) return AppTheme.infoBlue;
-    if (c.contains('benih')) return const Color(0xFFD97706);
-    if (c.contains('tenaga') || c.contains('panen')) {
-      return const Color(0xFFE65100);
-    }
     return AppTheme.primaryDarkGreen;
   }
 
@@ -250,7 +240,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                                             ),
                                             const SizedBox(height: 2),
                                             Text(
-                                              '${AppFormatters.date(exp.date)} • ${exp.category} • ${plot?.name ?? "-"} (${cycle?.name ?? "-"})',
+                                              '${AppFormatters.date(exp.date)}, ${exp.category} (${plot?.name ?? "-"}, ${cycle?.name ?? "-"})',
                                               style: const TextStyle(
                                                 fontSize: 12,
                                                 color: AppTheme.textSecondary,

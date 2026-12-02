@@ -300,7 +300,7 @@ class _ActivitiesScreenState extends State<ActivitiesScreen> {
                               ),
                             ),
                             subtitle: Text(
-                              '${AppFormatters.date(act.date)} • ${act.activityType} • ${plot?.name ?? "-"} (${cycle?.name ?? "-"})',
+                              '${AppFormatters.date(act.date)}, ${act.activityType} (${plot?.name ?? "-"}, ${cycle?.name ?? "-"})',
                               style: const TextStyle(fontSize: 12.5),
                             ),
                             trailing: Row(

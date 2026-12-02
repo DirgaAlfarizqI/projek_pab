@@ -146,6 +146,7 @@ class _HarvestInputScreenState extends State<HarvestInputScreen> {
                         const SizedBox(height: 6),
                         DropdownButtonFormField<String>(
                           initialValue: _selectedPlotId,
+                          isExpanded: true,
                           items: plots
                               .map(
                                 (p) => DropdownMenuItem(
@@ -180,6 +181,7 @@ class _HarvestInputScreenState extends State<HarvestInputScreen> {
                         const SizedBox(height: 6),
                         DropdownButtonFormField<String>(
                           initialValue: _selectedCycleId,
+                          isExpanded: true,
                           items: cyclesForPlot
                               .map(
                                 (c) => DropdownMenuItem(
@@ -311,18 +313,24 @@ class _HarvestInputScreenState extends State<HarvestInputScreen> {
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceBetween,
                                 children: [
-                                  const Text(
-                                    'Konversi Otomatis (1 ton = 1.000 kg):',
-                                    style: TextStyle(
-                                      fontSize: 12.5,
-                                      color: AppTheme.textSecondary,
+                                  const Expanded(
+                                    child: Text(
+                                      'Konversi Otomatis (1 ton = 1.000 kg):',
+                                      style: TextStyle(
+                                        fontSize: 12.5,
+                                        color: AppTheme.textSecondary,
+                                      ),
                                     ),
                                   ),
+                                  const SizedBox(width: 8),
                                   Text(
                                     '${AppFormatters.number(kg)} kg',
                                     style: const TextStyle(
-                                      fontWeight: FontWeight.w800,
+                                      fontWeight: FontWeight.w700,
                                       fontSize: 13.5,
+                                      fontFeatures: [
+                                        FontFeature.tabularFigures(),
+                                      ],
                                     ),
                                   ),
                                 ],
@@ -330,6 +338,7 @@ class _HarvestInputScreenState extends State<HarvestInputScreen> {
                               const Divider(height: 16),
                               const Text(
                                 'Pendapatan Otomatis (Hasil Panen kg × Harga Jual/kg)',
+                                textAlign: TextAlign.center,
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
@@ -421,19 +430,28 @@ class _HarvestInputScreenState extends State<HarvestInputScreen> {
                     padding: const EdgeInsets.only(bottom: 10),
                     child: Card(
                       child: ListTile(
-                        leading: CircleAvatar(
-                          backgroundColor: AppTheme.cornYellowLight,
+                        leading: Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: AppTheme.lightGreen,
+                            borderRadius: BorderRadius.circular(AppRadius.sm),
+                          ),
                           child: const Icon(
-                            Icons.agriculture_rounded,
-                            color: Color(0xFFD97706),
+                            Icons.scale_outlined,
+                            color: AppTheme.primaryDarkGreen,
+                            size: 20,
                           ),
                         ),
                         title: Text(
-                          '${AppFormatters.number(h.yieldTons)} Ton (${AppFormatters.number(h.yieldKg)} kg) • ${AppFormatters.currency(h.grossRevenue)}',
-                          style: const TextStyle(fontWeight: FontWeight.w800),
+                          '${AppFormatters.number(h.yieldTons)} Ton (${AppFormatters.number(h.yieldKg)} kg), ${AppFormatters.currency(h.grossRevenue)}',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontFeatures: [FontFeature.tabularFigures()],
+                          ),
                         ),
                         subtitle: Text(
-                          'Tanggal: ${AppFormatters.date(h.harvestDate)} • Harga Jual: ${AppFormatters.currency(h.sellingPricePerKg)}/kg\n${h.notes}',
+                          'Tanggal: ${AppFormatters.date(h.harvestDate)}, Harga jual: ${AppFormatters.currency(h.sellingPricePerKg)}/kg\n${h.notes}',
                         ),
                         isThreeLine: h.notes.isNotEmpty,
                         trailing: Row(

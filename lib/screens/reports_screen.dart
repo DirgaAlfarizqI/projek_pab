@@ -228,8 +228,6 @@ class _ReportsScreenState extends State<ReportsScreen> {
                                   padding: const EdgeInsets.all(16),
                                   child: Row(
                                     children: [
-                                      const CornBrandLogo(size: 46),
-                                      const SizedBox(width: 14),
                                       Expanded(
                                         child: Column(
                                           crossAxisAlignment:
@@ -238,19 +236,24 @@ class _ReportsScreenState extends State<ReportsScreen> {
                                             Text(
                                               c.name,
                                               style: const TextStyle(
+                                                fontFamily:
+                                                    AppTheme.headingFont,
                                                 fontSize: 16,
-                                                fontWeight: FontWeight.w900,
+                                                fontWeight: FontWeight.w700,
                                                 color: AppTheme.textPrimary,
                                               ),
                                             ),
                                             const SizedBox(height: 3),
                                             Text(
                                               hasHarvest
-                                                  ? '$statusLabel • ${AppFormatters.currency(s.netProfitOrLoss)}'
-                                                  : '$statusLabel • Pengeluaran ${AppFormatters.currency(s.totalExpenses)}',
+                                                  ? '$statusLabel: ${AppFormatters.currency(s.netProfitOrLoss)}'
+                                                  : '$statusLabel (Pengeluaran ${AppFormatters.currency(s.totalExpenses)})',
                                               style: TextStyle(
                                                 fontSize: 13.5,
-                                                fontWeight: FontWeight.w800,
+                                                fontWeight: FontWeight.w700,
+                                                fontFeatures: const [
+                                                  FontFeature.tabularFigures(),
+                                                ],
                                                 color: !hasHarvest
                                                     ? AppTheme.textSecondary
                                                     : (isProfit
@@ -265,10 +268,13 @@ class _ReportsScreenState extends State<ReportsScreen> {
                                             ),
                                             const SizedBox(height: 3),
                                             Text(
-                                              '${s.plot?.name ?? "-"} • Panen: ${AppFormatters.formatWeightByPreference(s.totalHarvestTons, user.preferredWeightUnit)} • Biaya: ${AppFormatters.currency(s.totalExpenses)}',
+                                              '${s.plot?.name ?? "-"}, Panen ${AppFormatters.formatWeightByPreference(s.totalHarvestTons, user.preferredWeightUnit)}, Biaya ${AppFormatters.currency(s.totalExpenses)}',
                                               style: const TextStyle(
-                                                fontSize: 11.5,
+                                                fontSize: 12,
                                                 color: AppTheme.textSecondary,
+                                                fontFeatures: [
+                                                  FontFeature.tabularFigures(),
+                                                ],
                                               ),
                                             ),
                                           ],
@@ -339,103 +345,108 @@ class _ReportsScreenState extends State<ReportsScreen> {
     final c = s.cycle;
     showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
       backgroundColor: AppTheme.surfaceWhite,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.all(22),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Text(
-                    'Detail Laporan: ${c.name}',
-                    style: const TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w900,
+      builder: (ctx) => SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(22, 16, 22, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Detail Laporan: ${c.name}',
+                      style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
-                ),
-                IconButton(
-                  onPressed: () => Navigator.pop(ctx),
-                  icon: const Icon(Icons.close),
-                ),
-              ],
-            ),
-            const Divider(),
-            _DetailLine('Lahan', s.plot?.name ?? '-'),
-            _DetailLine('Varietas Jagung', c.cornVariety),
-            _DetailLine(
-              'Tanggal Mulai Tanam',
-              AppFormatters.date(c.plantingDate),
-            ),
-            _DetailLine(
-              'Tanggal Panen',
-              AppFormatters.date(c.actualHarvestDate ?? c.estimatedHarvestDate),
-            ),
-            _DetailLine(
-              'Total Biaya Pengeluaran',
-              AppFormatters.currency(s.totalExpenses),
-            ),
-            _DetailLine(
-              'Hasil Panen Aktual',
-              s.hasHarvestData
-                  ? '${AppFormatters.formatWeightByPreference(s.totalHarvestTons, AppDataService().currentUser!.preferredWeightUnit)} (${AppFormatters.number(s.totalHarvestKg)} kg)'
-                  : 'Menunggu data panen',
-            ),
-            _DetailLine(
-              'Total Pendapatan',
-              s.hasHarvestData
-                  ? AppFormatters.currency(s.totalRevenue)
-                  : 'Menunggu data panen',
-            ),
-            _DetailLine(
-              'Status Keuangan',
-              s.hasHarvestData
-                  ? '${s.financialStatus} (${AppFormatters.currency(s.netProfitOrLoss)})'
-                  : 'Menunggu data panen',
-              bold: true,
-            ),
-            _DetailLine(
-              'Produktivitas Lahan',
-              '${AppFormatters.number(s.productivityTonsPerHa)} Ton/Ha (${AppFormatters.number(s.productivityKgPerHa)} kg/ha)',
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () {
-                      Navigator.pop(ctx);
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => CycleDetailScreen(cycleId: c.id),
-                        ),
-                      );
-                    },
-                    child: const Text('Buka Musim Tanam'),
+                  IconButton(
+                    onPressed: () => Navigator.pop(ctx),
+                    icon: const Icon(Icons.close),
                   ),
+                ],
+              ),
+              const Divider(),
+              _DetailLine('Lahan', s.plot?.name ?? '-'),
+              _DetailLine('Varietas Jagung', c.cornVariety),
+              _DetailLine(
+                'Tanggal Mulai Tanam',
+                AppFormatters.date(c.plantingDate),
+              ),
+              _DetailLine(
+                'Tanggal Panen',
+                AppFormatters.date(
+                  c.actualHarvestDate ?? c.estimatedHarvestDate,
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: ElevatedButton.icon(
-                    onPressed: () {
-                      Navigator.pop(ctx);
-                      _exportSinglePdf(s);
-                    },
-                    icon: const Icon(Icons.picture_as_pdf_rounded, size: 18),
-                    label: const Text('Export PDF'),
+              ),
+              _DetailLine(
+                'Total Biaya Pengeluaran',
+                AppFormatters.currency(s.totalExpenses),
+              ),
+              _DetailLine(
+                'Hasil Panen Aktual',
+                s.hasHarvestData
+                    ? '${AppFormatters.formatWeightByPreference(s.totalHarvestTons, AppDataService().currentUser!.preferredWeightUnit)} (${AppFormatters.number(s.totalHarvestKg)} kg)'
+                    : 'Menunggu data panen',
+              ),
+              _DetailLine(
+                'Total Pendapatan',
+                s.hasHarvestData
+                    ? AppFormatters.currency(s.totalRevenue)
+                    : 'Menunggu data panen',
+              ),
+              _DetailLine(
+                'Status Keuangan',
+                s.hasHarvestData
+                    ? '${s.financialStatus} (${AppFormatters.currency(s.netProfitOrLoss)})'
+                    : 'Menunggu data panen',
+                bold: true,
+              ),
+              _DetailLine(
+                'Produktivitas Lahan',
+                '${AppFormatters.number(s.productivityTonsPerHa)} Ton/Ha (${AppFormatters.number(s.productivityKgPerHa)} kg/ha)',
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () {
+                        Navigator.pop(ctx);
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => CycleDetailScreen(cycleId: c.id),
+                          ),
+                        );
+                      },
+                      child: const Text('Buka Musim Tanam'),
+                    ),
                   ),
-                ),
-              ],
-            ),
-          ],
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      onPressed: () {
+                        Navigator.pop(ctx);
+                        _exportSinglePdf(s);
+                      },
+                      icon: const Icon(Icons.picture_as_pdf_rounded, size: 18),
+                      label: const Text('Export PDF'),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -571,17 +582,24 @@ class _DetailLine extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            label,
-            style: const TextStyle(fontSize: 13, color: AppTheme.textSecondary),
+          Expanded(
+            child: Text(
+              label,
+              style: const TextStyle(
+                fontSize: 13,
+                color: AppTheme.textSecondary,
+              ),
+            ),
           ),
+          const SizedBox(width: 10),
           Flexible(
             child: Text(
               value,
               textAlign: TextAlign.right,
               style: TextStyle(
                 fontSize: 13.5,
-                fontWeight: bold ? FontWeight.w900 : FontWeight.w700,
+                fontWeight: bold ? FontWeight.w700 : FontWeight.w600,
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
           ),

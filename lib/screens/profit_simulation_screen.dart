@@ -257,18 +257,22 @@ class _ProfitSimulationScreenState extends State<ProfitSimulationScreen> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text(
-                              'Hasil Pendapatan Otomatis:',
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                color: AppTheme.textSecondary,
+                            const Expanded(
+                              child: Text(
+                                'Hasil Pendapatan Otomatis:',
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  color: AppTheme.textSecondary,
+                                ),
                               ),
                             ),
+                            const SizedBox(width: 8),
                             Text(
                               AppFormatters.currency(simRevenue),
                               style: const TextStyle(
                                 fontSize: 13.5,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w700,
+                                fontFeatures: [FontFeature.tabularFigures()],
                               ),
                             ),
                           ],
@@ -277,18 +281,22 @@ class _ProfitSimulationScreenState extends State<ProfitSimulationScreen> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text(
-                              'Harga Impas (Break-Even / Kg):',
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                color: AppTheme.textSecondary,
+                            const Expanded(
+                              child: Text(
+                                'Harga Impas (Break-Even / Kg):',
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  color: AppTheme.textSecondary,
+                                ),
                               ),
                             ),
+                            const SizedBox(width: 8),
                             Text(
                               '${AppFormatters.currency(breakEvenPricePerKg)} / kg',
                               style: const TextStyle(
                                 fontSize: 13.5,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w700,
+                                fontFeatures: [FontFeature.tabularFigures()],
                               ),
                             ),
                           ],

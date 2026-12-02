@@ -183,14 +183,15 @@ class ProfileScreen extends StatelessWidget {
                           icon: Icons.straighten_rounded,
                           title: 'Satuan',
                           subtitle:
-                              'Luas: ${user.preferredAreaUnit} • Panen: ${user.preferredWeightUnit} • Mata Uang: Rp',
+                              'Luas: ${user.preferredAreaUnit}, Panen: ${user.preferredWeightUnit}, Mata uang: Rp',
                           onTap: () => _showUnitSettingsSheet(context),
                         ),
                         const Divider(height: 1),
                         _ProfileMenuTile(
                           icon: Icons.info_outline_rounded,
                           title: 'Tentang Aplikasi',
-                          subtitle: 'TaniJagung v1.0.0 • Kelola Usaha Tani, Raih Hasil Maksimal',
+                          subtitle:
+                              'TaniJagung v1.0.0 (Kelola usaha tani, raih panen maksimal)',
                           onTap: () => _showAboutAppDialog(context),
                         ),
                       ],
@@ -204,23 +205,27 @@ class ProfileScreen extends StatelessWidget {
                   index: 2,
                   child: SizedBox(
                     width: double.infinity,
-                    child: ElevatedButton.icon(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppTheme.salmonLogout,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 15),
+                    child: OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppTheme.dangerRed,
+                        backgroundColor: AppTheme.surfaceWhite,
+                        side: const BorderSide(
+                          color: AppTheme.dangerRed,
+                          width: 1,
+                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(28),
+                          borderRadius: BorderRadius.circular(AppRadius.md),
                         ),
                       ),
                       onPressed: () => service.logout(),
-                      icon: const Icon(Icons.logout_rounded),
+                      icon: const Icon(Icons.logout_rounded, size: 19),
                       label: const Text(
                         'Logout',
                         style: TextStyle(
                           fontFamily: AppTheme.headingFont,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ),

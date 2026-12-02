@@ -5,7 +5,8 @@ import 'package:flutter/material.dart';
 
 import '../core/theme/app_theme.dart';
 
-/// 1. Logo Jagung TaniJagung (Sesuai Gambar Referensi: Tongkol Jagung Emas + Daun Hijau Melengkung)
+/// 1. Mark Identitas TaniJagung (Bebas Ilustrasi Kartun — Hallmark Gate 80)
+/// Menampilkan lencana monogram tipografi "TJ" atau aset ikon resmi `assets/icon.png`.
 class CornBrandLogo extends StatelessWidget {
   final double size;
   final bool showText;
@@ -14,7 +15,7 @@ class CornBrandLogo extends StatelessWidget {
 
   const CornBrandLogo({
     super.key,
-    this.size = 76,
+    this.size = 44,
     this.showText = false,
     this.showSlogan = false,
     this.lightText = false,
@@ -25,18 +26,47 @@ class CornBrandLogo extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        SizedBox(
+        Container(
           width: size,
           height: size,
-          child: CustomPaint(painter: _CornLogoPainter()),
+          decoration: BoxDecoration(
+            color: const Color(0xFF0E442E),
+            borderRadius: BorderRadius.circular((size * 0.24).clamp(8.0, 14.0)),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.14),
+              width: 1,
+            ),
+          ),
+          alignment: Alignment.center,
+          child: RichText(
+            text: TextSpan(
+              style: TextStyle(
+                fontFamily: AppTheme.headingFont,
+                fontSize: size * 0.38,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.5,
+              ),
+              children: const [
+                TextSpan(
+                  text: 'T',
+                  style: TextStyle(color: Colors.white),
+                ),
+                TextSpan(
+                  text: 'J',
+                  style: TextStyle(color: Color(0xFFF9C334)),
+                ),
+              ],
+            ),
+          ),
         ),
         if (showText) ...[
           const SizedBox(height: 8),
           RichText(
             text: TextSpan(
               style: TextStyle(
-                fontSize: size * 0.36,
-                fontWeight: FontWeight.w900,
+                fontFamily: AppTheme.headingFont,
+                fontSize: size * 0.34,
+                fontWeight: FontWeight.w700,
                 letterSpacing: -0.3,
               ),
               children: [
@@ -55,15 +85,15 @@ class CornBrandLogo extends StatelessWidget {
           ),
         ],
         if (showSlogan) ...[
-          const SizedBox(height: 6),
+          const SizedBox(height: 4),
           Text(
-            'Kelola Usaha Tani, Raih Hasil Maksimal',
+            'Kelola usaha tani, raih panen maksimal',
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: 13.5,
-              fontWeight: FontWeight.w600,
+              fontSize: 13,
+              fontWeight: FontWeight.w400,
               color: lightText
-                  ? Colors.white.withValues(alpha: 0.9)
+                  ? Colors.white.withValues(alpha: 0.88)
                   : AppTheme.textSecondary,
             ),
           ),
@@ -73,91 +103,7 @@ class CornBrandLogo extends StatelessWidget {
   }
 }
 
-class _CornLogoPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-
-    // Lingkaran cahaya krem lembut di belakang
-    final glowPaint = Paint()
-      ..color = AppTheme.cornYellowLight.withValues(alpha: 0.65)
-      ..style = PaintingStyle.fill;
-    canvas.drawCircle(Offset(w * 0.5, h * 0.52), w * 0.44, glowPaint);
-
-    // Tongkol jagung emas di tengah
-    final cobRect = RRect.fromRectAndRadius(
-      Rect.fromCenter(
-        center: Offset(w * 0.5, h * 0.44),
-        width: w * 0.34,
-        height: h * 0.58,
-      ),
-      Radius.circular(w * 0.17),
-    );
-    final cobPaint = Paint()
-      ..shader = const LinearGradient(
-        colors: [Color(0xFFFFD54F), Color(0xFFF59E0B), Color(0xFFD97706)],
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-      ).createShader(cobRect.outerRect);
-    canvas.drawRRect(cobRect, cobPaint);
-
-    // Biji-biji jagung (grid)
-    final kernelPaint = Paint()
-      ..color = const Color(0xFFFFF8E1).withValues(alpha: 0.65)
-      ..style = PaintingStyle.fill;
-    for (int r = 0; r < 4; r++) {
-      for (int c = 0; c < 2; c++) {
-        final kx = w * (0.43 + c * 0.14);
-        final ky = h * (0.26 + r * 0.095);
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(
-            Rect.fromCenter(
-              center: Offset(kx, ky),
-              width: w * 0.09,
-              height: h * 0.065,
-            ),
-            const Radius.circular(4),
-          ),
-          kernelPaint,
-        );
-      }
-    }
-
-    // Daun kiri melengkung
-    final leftLeafPath = Path()
-      ..moveTo(w * 0.5, h * 0.82)
-      ..quadraticBezierTo(w * 0.12, h * 0.72, w * 0.16, h * 0.30)
-      ..quadraticBezierTo(w * 0.36, h * 0.44, w * 0.5, h * 0.74)
-      ..close();
-    final leftLeafPaint = Paint()
-      ..shader = const LinearGradient(
-        colors: [AppTheme.leafGreen, AppTheme.primaryDarkGreen],
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-      ).createShader(Rect.fromLTWH(0, 0, w, h));
-    canvas.drawPath(leftLeafPath, leftLeafPaint);
-
-    // Daun kanan melengkung
-    final rightLeafPath = Path()
-      ..moveTo(w * 0.5, h * 0.82)
-      ..quadraticBezierTo(w * 0.88, h * 0.72, w * 0.84, h * 0.30)
-      ..quadraticBezierTo(w * 0.64, h * 0.44, w * 0.5, h * 0.74)
-      ..close();
-    final rightLeafPaint = Paint()
-      ..shader = const LinearGradient(
-        colors: [Color(0xFF43A047), AppTheme.primaryDarkGreen],
-        begin: Alignment.topRight,
-        end: Alignment.bottomLeft,
-      ).createShader(Rect.fromLTWH(0, 0, w, h));
-    canvas.drawPath(rightLeafPath, rightLeafPaint);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-/// 2. Banner Ilustrasi Ladang Jagung (Digunakan pada Splash, Detail Lahan, Lahan Card, dan Footer Dekoratif)
+/// 2. Placeholder Foto Lahan Bersih (Tanpa Ilustrasi Kartun Bukit/Matahari — Hallmark Gate 80)
 class CornFieldIllustrationBanner extends StatelessWidget {
   final double height;
   final BorderRadius? borderRadius;
@@ -166,7 +112,7 @@ class CornFieldIllustrationBanner extends StatelessWidget {
 
   const CornFieldIllustrationBanner({
     super.key,
-    this.height = 160,
+    this.height = 140,
     this.borderRadius,
     this.child,
     this.showBigCornCob = false,
@@ -174,16 +120,43 @@ class CornFieldIllustrationBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final radius = borderRadius ?? BorderRadius.circular(AppRadius.lg);
     return ClipRRect(
-      borderRadius: borderRadius ?? BorderRadius.circular(16),
-      child: SizedBox(
+      borderRadius: radius,
+      child: Container(
         height: height,
         width: double.infinity,
+        decoration: BoxDecoration(
+          color: AppTheme.lightGreen,
+          borderRadius: radius,
+          border: Border.all(color: AppTheme.borderColor),
+        ),
         child: Stack(
           fit: StackFit.expand,
           children: [
-            CustomPaint(
-              painter: _CornFieldScenicPainter(showBigCornCob: showBigCornCob),
+            Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.landscape_outlined,
+                    size: 24,
+                    color: AppTheme.primaryDarkGreen,
+                  ),
+                  if (height >= 110) ...[
+                    const SizedBox(height: 6),
+                    const Text(
+                      'Belum ada foto lahan',
+                      style: TextStyle(
+                        fontFamily: AppTheme.bodyFont,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: AppTheme.textSecondary,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
             ),
             ?child,
           ],
@@ -191,121 +164,6 @@ class CornFieldIllustrationBanner extends StatelessWidget {
       ),
     );
   }
-}
-
-class _CornFieldScenicPainter extends CustomPainter {
-  final bool showBigCornCob;
-  _CornFieldScenicPainter({this.showBigCornCob = false});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-
-    // Langit cerah gradasi biru-krem hangat
-    final skyPaint = Paint()
-      ..shader = const LinearGradient(
-        colors: [Color(0xFF81D4FA), Color(0xFFE1F5FE), Color(0xFFFFF9C4)],
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-      ).createShader(Rect.fromLTWH(0, 0, w, h * 0.65));
-    canvas.drawRect(Rect.fromLTWH(0, 0, w, h), skyPaint);
-
-    // Matahari lembut di kanan atas
-    canvas.drawCircle(
-      Offset(w * 0.78, h * 0.25),
-      h * 0.14,
-      Paint()..color = const Color(0xFFFFF59D).withValues(alpha: 0.8),
-    );
-
-    // Bukit hijau jauh
-    final farHill = Path()
-      ..moveTo(0, h * 0.62)
-      ..quadraticBezierTo(w * 0.28, h * 0.42, w * 0.62, h * 0.56)
-      ..quadraticBezierTo(w * 0.85, h * 0.45, w, h * 0.54)
-      ..lineTo(w, h)
-      ..lineTo(0, h)
-      ..close();
-    canvas.drawPath(farHill, Paint()..color = const Color(0xFF66BB6A));
-
-    // Bukit ladang jagung tengah
-    final midHill = Path()
-      ..moveTo(0, h * 0.68)
-      ..quadraticBezierTo(w * 0.45, h * 0.54, w, h * 0.66)
-      ..lineTo(w, h)
-      ..lineTo(0, h)
-      ..close();
-    canvas.drawPath(midHill, Paint()..color = const Color(0xFF2E7D32));
-
-    // Barisan alur tanaman jagung perspektif
-    final rowPaint = Paint()
-      ..color = const Color(0xFF81C784).withValues(alpha: 0.55)
-      ..strokeWidth = 2.5
-      ..style = PaintingStyle.stroke;
-    for (int i = 1; i <= 7; i++) {
-      final startX = w * (0.12 * i);
-      final path = Path()
-        ..moveTo(w * 0.5 + (startX - w * 0.5) * 0.25, h * 0.58)
-        ..lineTo(startX, h);
-      canvas.drawPath(path, rowPaint);
-    }
-
-    // Rumput/daun jagung bagian depan bawah
-    final frontGrass = Path()
-      ..moveTo(0, h * 0.82)
-      ..quadraticBezierTo(w * 0.3, h * 0.74, w * 0.65, h * 0.84)
-      ..quadraticBezierTo(w * 0.85, h * 0.78, w, h * 0.80)
-      ..lineTo(w, h)
-      ..lineTo(0, h)
-      ..close();
-    canvas.drawPath(frontGrass, Paint()..color = AppTheme.primaryDarkGreen);
-
-    // Beberapa siluet tongkol jagung kuning di ladang
-    final smallCobPaint = Paint()..color = AppTheme.cornYellow;
-    for (int i = 0; i < 5; i++) {
-      final cx = w * (0.15 + i * 0.18);
-      final cy = h * (0.76 + (i.isEven ? 0.04 : -0.02));
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromCenter(center: Offset(cx, cy), width: 7, height: 16),
-          const Radius.circular(4),
-        ),
-        smallCobPaint,
-      );
-    }
-
-    // Jika showBigCornCob (seperti pada Splash Screen kanan bawah)
-    if (showBigCornCob) {
-      final bigCobCenter = Offset(w * 0.77, h * 0.66);
-      final bigCobRect = RRect.fromRectAndRadius(
-        Rect.fromCenter(
-          center: bigCobCenter,
-          width: w * 0.22,
-          height: h * 0.46,
-        ),
-        const Radius.circular(28),
-      );
-      canvas.drawRRect(
-        bigCobRect,
-        Paint()
-          ..shader = const LinearGradient(
-            colors: [Color(0xFFFFE082), Color(0xFFF59E0B), Color(0xFFD97706)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ).createShader(bigCobRect.outerRect),
-      );
-      // Daun pembungkus tongkol besar
-      final huskPath = Path()
-        ..moveTo(w * 0.77, h * 0.92)
-        ..quadraticBezierTo(w * 0.58, h * 0.82, w * 0.62, h * 0.52)
-        ..quadraticBezierTo(w * 0.70, h * 0.70, w * 0.77, h * 0.86)
-        ..close();
-      canvas.drawPath(huskPath, Paint()..color = const Color(0xFF43A047));
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 /// 3. Foto Profil Pengguna Modern (Mendukung Foto Galeri/Kamera, Data URI Web, atau Inisial Nama Pengguna)
@@ -483,7 +341,7 @@ class FarmerAvatarIllustration extends StatelessWidget {
   }
 }
 
-/// 4. Segmented Tab Switcher Pill (Hijau Tua vs Putih/Abu seperti pada halaman Benih/Pupuk, Prediksi/Analisis, Ringkasan/Detail)
+/// 4. Segmented Tab Switcher (Surface Ladder: Tinted Well + Elevated Active Tab)
 class PillSegmentedSwitch extends StatelessWidget {
   final String leftLabel;
   final String rightLabel;
@@ -503,8 +361,9 @@ class PillSegmentedSwitch extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: const Color(0xFFEBE8DF),
-        borderRadius: BorderRadius.circular(30),
+        color: const Color(0xFFEBE9E0),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: AppTheme.borderColor),
       ),
       child: Row(
         children: [
@@ -512,20 +371,20 @@ class PillSegmentedSwitch extends StatelessWidget {
             child: GestureDetector(
               onTap: () => onChanged(0),
               child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                padding: const EdgeInsets.symmetric(vertical: 11),
+                duration: AppMotion.fast,
+                padding: const EdgeInsets.symmetric(vertical: 10),
                 decoration: BoxDecoration(
                   color: selectedIndex == 0
                       ? AppTheme.primaryDarkGreen
                       : Colors.transparent,
-                  borderRadius: BorderRadius.circular(26),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
                 child: Text(
                   leftLabel,
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
                     color: selectedIndex == 0
                         ? Colors.white
                         : AppTheme.textSecondary,
@@ -538,20 +397,20 @@ class PillSegmentedSwitch extends StatelessWidget {
             child: GestureDetector(
               onTap: () => onChanged(1),
               child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                padding: const EdgeInsets.symmetric(vertical: 11),
+                duration: AppMotion.fast,
+                padding: const EdgeInsets.symmetric(vertical: 10),
                 decoration: BoxDecoration(
                   color: selectedIndex == 1
                       ? AppTheme.primaryDarkGreen
                       : Colors.transparent,
-                  borderRadius: BorderRadius.circular(26),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
                 child: Text(
                   rightLabel,
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
                     color: selectedIndex == 1
                         ? Colors.white
                         : AppTheme.textSecondary,

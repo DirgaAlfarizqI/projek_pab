@@ -210,6 +210,7 @@ class PlotModel {
     String? areaUnit,
     String? notes,
     String? photoPath,
+    bool clearPhotoPath = false,
     bool? isDemo,
     DateTime? updatedAt,
   }) {
@@ -222,7 +223,7 @@ class PlotModel {
       area: area ?? this.area,
       areaUnit: areaUnit ?? this.areaUnit,
       notes: notes ?? this.notes,
-      photoPath: photoPath ?? this.photoPath,
+      photoPath: clearPhotoPath ? null : (photoPath ?? this.photoPath),
       isDemo: isDemo ?? this.isDemo,
       createdAt: createdAt,
       updatedAt: updatedAt ?? DateTime.now(),

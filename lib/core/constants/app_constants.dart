@@ -86,5 +86,7 @@ class AppConstants {
     'karung',
     'paket',
     'unit',
+    'orang',
+    'porsi',
   ];
 }

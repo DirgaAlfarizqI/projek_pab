@@ -152,7 +152,7 @@ class _SeedFertilizerScreenState extends State<SeedFertilizerScreen> {
 
     final cyc = service.getCycleById(_selectedCycleId!)!;
     final detailNote =
-        'Dibeli: ${AppFormatters.number(boughtKg)} kg (${AppFormatters.shortDate(_fertBuyDate)}) • Digunakan: ${AppFormatters.number(usedKg)} kg (${AppFormatters.shortDate(_fertUseDate)})${_fertNotesCtrl.text.trim().isNotEmpty ? " • ${_fertNotesCtrl.text.trim()}" : ""}';
+        'Dibeli: ${AppFormatters.number(boughtKg)} kg (${AppFormatters.shortDate(_fertBuyDate)}), Digunakan: ${AppFormatters.number(usedKg)} kg (${AppFormatters.shortDate(_fertUseDate)})${_fertNotesCtrl.text.trim().isNotEmpty ? ", ${_fertNotesCtrl.text.trim()}" : ""}';
 
     // Jika jumlah dibeli > jumlah digunakan dan bukan dari stok lama, sisa otomatis dicatat ke stok gudang tanpa biaya ganda
     await service.addCropInput(
@@ -255,9 +255,9 @@ class _SeedFertilizerScreenState extends State<SeedFertilizerScreen> {
                           return DropdownMenuItem(
                             value: c.id,
                             child: Text(
-                              '${c.name} • ${p?.name ?? "Lahan"}',
+                              '${c.name} (${p?.name ?? "Lahan"})',
                               style: const TextStyle(
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w600,
                                 fontSize: 14,
                               ),
                               overflow: TextOverflow.ellipsis,
@@ -311,18 +311,28 @@ class _SeedFertilizerScreenState extends State<SeedFertilizerScreen> {
                               flex: 2,
                               child: DropdownButtonFormField<String>(
                                 initialValue: _seedUnit,
+                                isExpanded: true,
                                 items: const [
                                   DropdownMenuItem(
                                     value: 'kg',
-                                    child: Text('kg'),
+                                    child: Text(
+                                      'kg',
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
                                   ),
                                   DropdownMenuItem(
                                     value: 'gram',
-                                    child: Text('gram'),
+                                    child: Text(
+                                      'gram',
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
                                   ),
                                   DropdownMenuItem(
                                     value: 'kantong',
-                                    child: Text('kantong'),
+                                    child: Text(
+                                      'kantong',
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
                                   ),
                                 ],
                                 onChanged: (v) {
@@ -664,7 +674,7 @@ class _SeedFertilizerScreenState extends State<SeedFertilizerScreen> {
                           style: const TextStyle(fontWeight: FontWeight.w800),
                         ),
                         subtitle: Text(
-                          '${AppFormatters.number(item.quantity)} ${item.unit} × ${AppFormatters.currency(item.unitPrice)} = ${AppFormatters.currency(item.subtotal)}\n${AppFormatters.shortDate(item.date)} ${item.notes.isNotEmpty ? "• ${item.notes}" : ""}',
+                          '${AppFormatters.number(item.quantity)} ${item.unit} × ${AppFormatters.currency(item.unitPrice)} = ${AppFormatters.currency(item.subtotal)}\n${AppFormatters.shortDate(item.date)}${item.notes.isNotEmpty ? ", ${item.notes}" : ""}',
                         ),
                         isThreeLine: true,
                         trailing: IconButton(

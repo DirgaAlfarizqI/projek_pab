@@ -284,7 +284,7 @@ class InventoryScreen extends StatelessWidget {
                           style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
                         subtitle: Text(
-                          '${AppFormatters.date(tx.date)} • Harga: ${AppFormatters.currency(tx.unitPrice)}/${tx.unit}${tx.notes.isNotEmpty ? "\n${tx.notes}" : ""}',
+                          '${AppFormatters.date(tx.date)}, Harga: ${AppFormatters.currency(tx.unitPrice)}/${tx.unit}${tx.notes.isNotEmpty ? "\n${tx.notes}" : ""}',
                         ),
                         isThreeLine: tx.notes.isNotEmpty,
                       ),

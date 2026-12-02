@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -11,7 +9,7 @@ import '../core/theme/app_theme.dart';
 /// dan otomatis dimatikan saat "Kurangi animasi" aktif di sistem.
 /// =====================================================================
 
-/// Kartu lembut dengan shadow berlapis, radius 20–28 px, tanpa border tipis.
+/// Kartu permukaan Hallmark: 1px hairline border atau shadow, tidak keduanya (Gate F24).
 class SoftCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -35,17 +33,17 @@ class SoftCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final borderRadius = BorderRadius.circular(radius);
+    final useCustomShadow = shadows != null;
 
     Widget content = Container(
       decoration: BoxDecoration(
         color: gradient == null ? (color ?? colors.surface) : null,
         gradient: gradient,
         borderRadius: borderRadius,
-        boxShadow: isDark ? null : (shadows ?? AppShadows.soft),
-        border: isDark && gradient == null
-            ? Border.all(color: colors.border.withValues(alpha: 0.6))
+        boxShadow: useCustomShadow ? shadows : null,
+        border: (gradient == null && !useCustomShadow)
+            ? Border.all(color: colors.border, width: 1)
             : null,
       ),
       child: Material(
@@ -250,8 +248,8 @@ class _AnimatedCountUpState extends State<AnimatedCountUp> {
   }
 }
 
-/// Badge status yang berdenyut halus setiap kali [label] berubah.
-class PulseBadge extends StatefulWidget {
+/// Badge status bersih tanpa animasi denyut berlebihan (Hallmark Craft § 5).
+class PulseBadge extends StatelessWidget {
   final String label;
   final Color background;
   final Color foreground;
@@ -266,72 +264,38 @@ class PulseBadge extends StatefulWidget {
   });
 
   @override
-  State<PulseBadge> createState() => _PulseBadgeState();
-}
-
-class _PulseBadgeState extends State<PulseBadge>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _ctrl = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 450),
-  );
-
-  @override
-  void didUpdateWidget(covariant PulseBadge oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.label != widget.label && !AppMotion.reduceMotion(context)) {
-      _ctrl.forward(from: 0);
-    }
-  }
-
-  @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _ctrl,
-      builder: (context, child) {
-        final pulse = math.sin(_ctrl.value * math.pi);
-        return Transform.scale(scale: 1 + pulse * 0.14, child: child);
-      },
-      child: AnimatedContainer(
-        duration: AppMotion.medium,
-        curve: AppMotion.standard,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        decoration: BoxDecoration(
-          color: widget.background,
-          borderRadius: BorderRadius.circular(AppRadius.pill),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (widget.icon != null) ...[
-              Icon(widget.icon, size: 14, color: widget.foreground),
-              const SizedBox(width: 4),
-            ],
-            Text(
-              widget.label,
-              style: TextStyle(
-                fontFamily: AppTheme.headingFont,
-                fontSize: 12,
-                fontWeight: FontWeight.w800,
-                color: widget.foreground,
-              ),
-            ),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: 13, color: foreground),
+            const SizedBox(width: 4),
           ],
-        ),
+          Text(
+            label,
+            style: TextStyle(
+              fontFamily: AppTheme.bodyFont,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: foreground,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
-/// Ikon lonceng yang bergoyang lembut saat [animate] bernilai true
-/// (misalnya ketika pengingat aktif atau baru saja dibuat).
-class AnimatedBellIcon extends StatefulWidget {
+/// Ikon lonceng bersih tanpa goyangan dekoratif berulang (Hallmark Craft § 5).
+class AnimatedBellIcon extends StatelessWidget {
   final bool animate;
   final Color? color;
   final double size;
@@ -340,73 +304,23 @@ class AnimatedBellIcon extends StatefulWidget {
     super.key,
     this.animate = false,
     this.color,
-    this.size = 22,
+    this.size = 21,
   });
 
   @override
-  State<AnimatedBellIcon> createState() => _AnimatedBellIconState();
-}
-
-class _AnimatedBellIconState extends State<AnimatedBellIcon>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _ctrl = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 580),
-  );
-
-  @override
-  void initState() {
-    super.initState();
-    if (widget.animate) _ring();
-  }
-
-  @override
-  void didUpdateWidget(covariant AnimatedBellIcon oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.animate && !oldWidget.animate) {
-      _ring();
-    }
-  }
-
-  void _ring() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || AppMotion.reduceMotion(context)) return;
-      _ctrl.forward(from: 0);
-    });
-  }
-
-  @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _ctrl,
-      builder: (context, child) {
-        final angle =
-            math.sin(_ctrl.value * math.pi * 4) * (1 - _ctrl.value) * 0.32;
-        return Transform.rotate(
-          angle: angle,
-          alignment: Alignment.topCenter,
-          child: child,
-        );
-      },
-      child: Icon(
-        widget.animate
-            ? Icons.notifications_active_rounded
-            : Icons.notifications_none_rounded,
-        color: widget.color ?? context.appColors.textPrimary,
-        size: widget.size,
-      ),
+    return Icon(
+      animate
+          ? Icons.notifications_active_outlined
+          : Icons.notifications_none_rounded,
+      color: color ?? context.appColors.textPrimary,
+      size: size,
     );
   }
 }
 
-/// Pull-to-refresh bertema tunas/daun jagung yang tumbuh saat ditarik.
-class SproutRefreshWrapper extends StatefulWidget {
+/// Pull-to-refresh bersih tanpa pill melayang berlebihan.
+class SproutRefreshWrapper extends StatelessWidget {
   final Future<void> Function() onRefresh;
   final Widget child;
 
@@ -417,125 +331,13 @@ class SproutRefreshWrapper extends StatefulWidget {
   });
 
   @override
-  State<SproutRefreshWrapper> createState() => _SproutRefreshWrapperState();
-}
-
-class _SproutRefreshWrapperState extends State<SproutRefreshWrapper>
-    with SingleTickerProviderStateMixin {
-  double _pullProgress = 0.0;
-  bool _refreshing = false;
-  late final AnimationController _leafCtrl = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 520),
-  );
-
-  bool _handleScrollNotification(ScrollNotification notification) {
-    if (notification is ScrollUpdateNotification &&
-        notification.metrics.pixels < 0) {
-      final pull = (-notification.metrics.pixels / 80.0).clamp(0.0, 1.0);
-      if ((pull - _pullProgress).abs() > 0.04 && mounted) {
-        setState(() => _pullProgress = pull);
-      }
-    } else if (notification is ScrollEndNotification &&
-        _pullProgress > 0 &&
-        !_refreshing) {
-      if (mounted) setState(() => _pullProgress = 0.0);
-    }
-    return false;
-  }
-
-  Future<void> _handleRefresh() async {
-    HapticFeedback.mediumImpact();
-    if (mounted) setState(() => _refreshing = true);
-    if (!AppMotion.reduceMotion(context)) {
-      _leafCtrl.forward(from: 0);
-    }
-    try {
-      await widget.onRefresh();
-    } finally {
-      if (mounted) {
-        setState(() {
-          _refreshing = false;
-          _pullProgress = 0.0;
-        });
-      }
-    }
-  }
-
-  @override
-  void dispose() {
-    _leafCtrl.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final visible = _pullProgress > 0.05 || _refreshing;
-    return NotificationListener<ScrollNotification>(
-      onNotification: _handleScrollNotification,
-      child: Stack(
-        children: [
-          RefreshIndicator(
-            color: AppTheme.primaryGreen,
-            backgroundColor: AppTheme.surfaceWhite,
-            strokeWidth: 2.5,
-            onRefresh: _handleRefresh,
-            child: widget.child,
-          ),
-          if (visible)
-            Positioned(
-              top: 10,
-              left: 0,
-              right: 0,
-              child: IgnorePointer(
-                child: Center(
-                  child: AnimatedBuilder(
-                    animation: _leafCtrl,
-                    builder: (context, _) {
-                      final grow = _refreshing
-                          ? (0.85 + 0.15 * math.sin(_leafCtrl.value * math.pi))
-                          : _pullProgress;
-                      return Transform.scale(
-                        scale: grow.clamp(0.4, 1.1),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 6,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppTheme.darkGreen,
-                            borderRadius: BorderRadius.circular(AppRadius.pill),
-                            boxShadow: AppShadows.soft,
-                          ),
-                          child: const Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.spa_rounded,
-                                size: 16,
-                                color: AppTheme.cornYellow,
-                              ),
-                              SizedBox(width: 6),
-                              Text(
-                                'Menyegarkan data ladang...',
-                                style: TextStyle(
-                                  fontFamily: AppTheme.headingFont,
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.w700,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
+    return RefreshIndicator(
+      color: AppTheme.darkGreen,
+      backgroundColor: AppTheme.surfaceWhite,
+      strokeWidth: 2.2,
+      onRefresh: onRefresh,
+      child: child,
     );
   }
 }
@@ -729,8 +531,9 @@ void showSuccessToast(BuildContext context, String message) {
   );
 }
 
-/// Empty state bertema jagung & ladang dengan ilustrasi melayang lembut.
-class CornEmptyState extends StatefulWidget {
+/// Empty state bersih & fungsional sesuai Hallmark Gate 80 & Craft § 6
+/// (Tanpa ilustrasi lukisan gundukan tanah/jagung bergoyang).
+class CornEmptyState extends StatelessWidget {
   final String title;
   final String message;
   final String? actionLabel;
@@ -745,36 +548,8 @@ class CornEmptyState extends StatefulWidget {
     this.actionLabel,
     this.onAction,
     this.actionIcon,
-    this.illustrationSize = 120,
+    this.illustrationSize = 48,
   });
-
-  @override
-  State<CornEmptyState> createState() => _CornEmptyStateState();
-}
-
-class _CornEmptyStateState extends State<CornEmptyState>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _ctrl = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 2400),
-  );
-  bool _started = false;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (_started) return;
-    _started = true;
-    if (!AppMotion.reduceMotion(context)) {
-      _ctrl.repeat(count: 4);
-    }
-  }
-
-  @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -787,44 +562,51 @@ class _CornEmptyStateState extends State<CornEmptyState>
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          AnimatedBuilder(
-            animation: _ctrl,
-            builder: (context, child) {
-              final t = math.sin(_ctrl.value * 2 * math.pi);
-              return Transform.translate(
-                offset: Offset(0, t * 6),
-                child: Transform.rotate(angle: t * 0.04, child: child),
-              );
-            },
-            child: CornFieldIllustration(size: widget.illustrationSize),
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: colors.accentTint,
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              border: Border.all(color: colors.border),
+            ),
+            child: Icon(
+              actionIcon ?? Icons.inbox_outlined,
+              size: 20,
+              color: AppTheme.darkGreen,
+            ),
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.sm),
           Text(
-            widget.title,
+            title,
             textAlign: TextAlign.center,
             style: TextStyle(
               fontFamily: AppTheme.headingFont,
-              fontSize: 17,
-              fontWeight: FontWeight.w800,
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
               color: colors.textPrimary,
+              letterSpacing: -0.2,
             ),
           ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            widget.message,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 13.5,
-              height: 1.5,
-              color: colors.textSecondary,
+          const SizedBox(height: AppSpacing.xxs),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: Text(
+              message,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 13.5,
+                height: 1.5,
+                color: colors.textSecondary,
+              ),
             ),
           ),
-          if (widget.actionLabel != null && widget.onAction != null) ...[
+          if (actionLabel != null && onAction != null) ...[
             const SizedBox(height: AppSpacing.md),
             ElevatedButton.icon(
-              onPressed: widget.onAction,
-              icon: Icon(widget.actionIcon ?? Icons.add_rounded, size: 20),
-              label: Text(widget.actionLabel!),
+              onPressed: onAction,
+              icon: Icon(actionIcon ?? Icons.add_rounded, size: 18),
+              label: Text(actionLabel!),
             ),
           ],
         ],
@@ -833,116 +615,27 @@ class _CornEmptyStateState extends State<CornEmptyState>
   }
 }
 
-/// Ilustrasi vektor tongkol jagung di atas gundukan tanah (CustomPainter).
+/// Placeholder kompatibilitas untuk CornFieldIllustration (Gate 80: tidak menggambar ilustrasi).
 class CornFieldIllustration extends StatelessWidget {
   final double size;
-  const CornFieldIllustration({super.key, this.size = 120});
+  const CornFieldIllustration({super.key, this.size = 48});
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
+    return Container(
       width: size,
       height: size,
-      child: CustomPaint(painter: _CornFieldPainter()),
+      decoration: BoxDecoration(
+        color: AppTheme.lightGreen,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+      ),
+      child: const Icon(
+        Icons.landscape_outlined,
+        color: AppTheme.darkGreen,
+        size: 22,
+      ),
     );
   }
-}
-
-class _CornFieldPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size s) {
-    final w = s.width, h = s.height;
-
-    canvas.drawCircle(
-      Offset(w / 2, h / 2),
-      w * 0.48,
-      Paint()..color = AppTheme.lightGreen,
-    );
-
-    canvas.drawCircle(
-      Offset(w * 0.76, h * 0.26),
-      w * 0.08,
-      Paint()..color = AppTheme.cornYellow.withValues(alpha: 0.85),
-    );
-
-    final soil = Path()
-      ..moveTo(w * 0.12, h * 0.82)
-      ..quadraticBezierTo(w * 0.5, h * 0.66, w * 0.88, h * 0.82)
-      ..quadraticBezierTo(w * 0.5, h * 0.92, w * 0.12, h * 0.82)
-      ..close();
-    canvas.drawPath(soil, Paint()..color = const Color(0xFF8B6B45));
-
-    canvas.drawLine(
-      Offset(w * 0.5, h * 0.78),
-      Offset(w * 0.5, h * 0.36),
-      Paint()
-        ..color = AppTheme.primaryGreen
-        ..strokeWidth = w * 0.035
-        ..strokeCap = StrokeCap.round,
-    );
-
-    final leafPaint = Paint()..color = AppTheme.primaryGreen;
-    final leafL = Path()
-      ..moveTo(w * 0.5, h * 0.66)
-      ..quadraticBezierTo(w * 0.26, h * 0.6, w * 0.2, h * 0.42)
-      ..quadraticBezierTo(w * 0.36, h * 0.52, w * 0.5, h * 0.6)
-      ..close();
-    final leafR = Path()
-      ..moveTo(w * 0.5, h * 0.7)
-      ..quadraticBezierTo(w * 0.74, h * 0.66, w * 0.82, h * 0.5)
-      ..quadraticBezierTo(w * 0.64, h * 0.58, w * 0.5, h * 0.64)
-      ..close();
-    canvas.drawPath(leafL, leafPaint);
-    canvas.drawPath(
-      leafR,
-      Paint()..color = AppTheme.darkGreen.withValues(alpha: 0.9),
-    );
-
-    final cobRect = Rect.fromCenter(
-      center: Offset(w * 0.5, h * 0.4),
-      width: w * 0.2,
-      height: h * 0.34,
-    );
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(cobRect, Radius.circular(w * 0.1)),
-      Paint()..color = AppTheme.cornYellow,
-    );
-
-    final kernel = Paint()..color = AppTheme.cornGold.withValues(alpha: 0.55);
-    for (int row = 0; row < 6; row++) {
-      for (int col = 0; col < 3; col++) {
-        final cx = cobRect.left + cobRect.width * (0.27 + col * 0.23);
-        final cy = cobRect.top + cobRect.height * (0.14 + row * 0.145);
-        canvas.drawCircle(Offset(cx, cy), w * 0.014, kernel);
-      }
-    }
-
-    final husk = Path()
-      ..moveTo(cobRect.left - w * 0.02, cobRect.bottom - h * 0.12)
-      ..quadraticBezierTo(
-        cobRect.center.dx - w * 0.02,
-        cobRect.bottom + h * 0.02,
-        cobRect.center.dx,
-        cobRect.bottom + h * 0.04,
-      )
-      ..quadraticBezierTo(
-        cobRect.center.dx + w * 0.02,
-        cobRect.bottom + h * 0.02,
-        cobRect.right + w * 0.02,
-        cobRect.bottom - h * 0.12,
-      )
-      ..quadraticBezierTo(
-        cobRect.center.dx,
-        cobRect.bottom - h * 0.02,
-        cobRect.left - w * 0.02,
-        cobRect.bottom - h * 0.12,
-      )
-      ..close();
-    canvas.drawPath(husk, Paint()..color = const Color(0xFF4FA36B));
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 /// Pembatas lebar konten agar layout tidak terlalu melebar di tablet.

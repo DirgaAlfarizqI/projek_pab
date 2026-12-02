@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -58,19 +59,26 @@ class _ImagePickerFieldState extends State<ImagePickerField> {
       }
 
       String savedPath = picked.path;
-      if (!kIsWeb) {
+      final bytes = await picked.readAsBytes();
+      if (kIsWeb) {
+        savedPath = 'data:image/jpeg;base64,${base64Encode(bytes)}';
+      } else {
         try {
           final appDir = await getApplicationDocumentsDirectory();
           final photosDir = Directory('${appDir.path}/tanijagung_photos');
           if (!await photosDir.exists()) {
             await photosDir.create(recursive: true);
           }
-          final ext = picked.path.contains('.')
-              ? picked.path.split('.').last
+          final rawName = picked.name.isNotEmpty ? picked.name : picked.path;
+          final rawExt = rawName.contains('.')
+              ? rawName.split('.').last.toLowerCase()
+              : 'jpg';
+          final ext = (rawExt.length <= 5 && RegExp(r'^[a-z0-9]+$').hasMatch(rawExt))
+              ? rawExt
               : 'jpg';
           final fileName = 'img_${DateTime.now().millisecondsSinceEpoch}.$ext';
-          final savedFile = await File(picked.path)
-              .copy('${photosDir.path}/$fileName');
+          final savedFile = File('${photosDir.path}/$fileName');
+          await savedFile.writeAsBytes(bytes, flush: true);
           savedPath = savedFile.path;
         } catch (_) {
           // Gunakan path asli dari cache image_picker apabila direktori dokumen gagal diakses
@@ -121,6 +129,16 @@ class _ImagePickerFieldState extends State<ImagePickerField> {
     widget.onImageChanged(null);
   }
 
+  bool _isDataUri(String path) => path.trim().startsWith('data:image/');
+
+  Uint8List? _decodeDataUri(String path) {
+    try {
+      return UriData.parse(path).contentAsBytes();
+    } catch (_) {
+      return null;
+    }
+  }
+
   bool _fileExists(String path) {
     if (kIsWeb) return false;
     try {
@@ -133,7 +151,12 @@ class _ImagePickerFieldState extends State<ImagePickerField> {
   @override
   Widget build(BuildContext context) {
     final hasImage = _currentPath != null && _currentPath!.trim().isNotEmpty;
-    final canRenderFile = hasImage && _fileExists(_currentPath!);
+    final dataBytes =
+        hasImage && _isDataUri(_currentPath!)
+        ? _decodeDataUri(_currentPath!)
+        : null;
+    final canRenderFile =
+        hasImage && dataBytes == null && _fileExists(_currentPath!);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -164,7 +187,18 @@ class _ImagePickerFieldState extends State<ImagePickerField> {
                   child: Center(child: CircularProgressIndicator()),
                 )
               else if (hasImage) ...[
-                if (canRenderFile)
+                if (dataBytes != null)
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Image.memory(
+                      dataBytes,
+                      height: 150,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => _buildFallbackPreview(),
+                    ),
+                  )
+                else if (canRenderFile)
                   ClipRRect(
                     borderRadius: BorderRadius.circular(12),
                     child: Image.file(

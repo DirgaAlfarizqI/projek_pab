@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -283,142 +281,69 @@ class _AnimatedBottomNavBar extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: colors.surface,
-        boxShadow: AppShadows.navBar,
+        border: Border(top: BorderSide(color: colors.border, width: 1)),
       ),
       child: SafeArea(
         top: false,
         child: SizedBox(
-          height: 68,
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final tabWidth = constraints.maxWidth / tabs.length;
-              final pillWidth = (tabWidth * 0.68).clamp(42.0, 68.0);
-              final pillLeft =
-                  (selectedIndex * tabWidth) + (tabWidth - pillWidth) / 2;
+          height: 66,
+          child: Row(
+            children: List.generate(tabs.length, (idx) {
+              final item = tabs[idx];
+              final isSelected = idx == selectedIndex;
 
-              return Stack(
-                alignment: Alignment.centerLeft,
-                children: [
-                  // Pill Indikator Hijau Muda yang Bergeser Mulus Antar Tab
-                  AnimatedPositioned(
-                    duration: dur,
-                    curve: AppMotion.standard,
-                    left: pillLeft,
-                    top: 9,
-                    child: Container(
-                      width: pillWidth,
-                      height: 32,
-                      decoration: BoxDecoration(
-                        color: colors.accentTint,
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                    ),
-                  ),
-
-                  // Baris 5 Tab Navigasi (Ikon aktif melenting 1.0 -> 1.15 -> 1.0 + label fade)
-                  Row(
-                    children: List.generate(tabs.length, (idx) {
-                      final item = tabs[idx];
-                      final isSelected = idx == selectedIndex;
-
-                      return Expanded(
-                        child: InkWell(
-                          onTap: () => onTabSelected(idx),
-                          borderRadius: BorderRadius.circular(14),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 8),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                SizedBox(
-                                  height: 30,
-                                  child: Center(
-                                    child: TweenAnimationBuilder<double>(
-                                      key: ValueKey<String>(
-                                        'nav_${idx}_$isSelected',
-                                      ),
-                                      tween: Tween<double>(
-                                        begin: 0.0,
-                                        end: isSelected ? 1.0 : 0.0,
-                                      ),
-                                      duration: dur,
-                                      curve: AppMotion.standard,
-                                      builder: (context, t, child) {
-                                        // Melenting 1.0 -> 1.15 -> 1.0 saat dipilih
-                                        final bounce = isSelected
-                                            ? 1.0 + 0.15 * math.sin(t * math.pi)
-                                            : 1.0;
-                                        return Transform.translate(
-                                          offset: Offset(
-                                            0,
-                                            isSelected ? -1.5 * t : 0.0,
-                                          ),
-                                          child: Transform.scale(
-                                            scale: bounce,
-                                            child: child,
-                                          ),
-                                        );
-                                      },
-                                      child: AnimatedSwitcher(
-                                        duration: AppMotion.of(
-                                          context,
-                                          AppMotion.short,
-                                        ),
-                                        child: Icon(
-                                          isSelected
-                                              ? item.activeIcon
-                                              : item.icon,
-                                          key: ValueKey<bool>(isSelected),
-                                          size: 23,
-                                          color: isSelected
-                                              ? AppTheme.darkGreen
-                                              : colors.textSecondary,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                AnimatedOpacity(
-                                  duration: AppMotion.of(
-                                    context,
-                                    AppMotion.short,
-                                  ),
-                                  opacity: isSelected ? 1.0 : 0.78,
-                                  child: AnimatedDefaultTextStyle(
-                                    duration: AppMotion.of(
-                                      context,
-                                      AppMotion.short,
-                                    ),
-                                    curve: Curves.easeOut,
-                                    style: TextStyle(
-                                      fontFamily: AppTheme.bodyFont,
-                                      fontSize: 11.5,
-                                      fontWeight: isSelected
-                                          ? FontWeight.w700
-                                          : FontWeight.w500,
-                                      color: isSelected
-                                          ? AppTheme.darkGreen
-                                          : colors.textSecondary,
-                                    ),
-                                    child: Text(
-                                      item.label,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
+              return Expanded(
+                child: InkWell(
+                  onTap: () => onTabSelected(idx),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        AnimatedContainer(
+                          duration: dur,
+                          curve: AppMotion.standard,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: isSelected
+                                ? colors.accentTint
+                                : Colors.transparent,
+                            borderRadius: BorderRadius.circular(AppRadius.sm),
+                          ),
+                          child: Icon(
+                            isSelected ? item.activeIcon : item.icon,
+                            size: 21,
+                            color: isSelected
+                                ? AppTheme.darkGreen
+                                : colors.textSecondary,
                           ),
                         ),
-                      );
-                    }),
+                        const SizedBox(height: 2),
+                        Text(
+                          item.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontFamily: AppTheme.bodyFont,
+                            fontSize: 11.5,
+                            fontWeight: isSelected
+                                ? FontWeight.w600
+                                : FontWeight.w400,
+                            color: isSelected
+                                ? AppTheme.darkGreen
+                                : colors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ],
+                ),
               );
-            },
+            }),
           ),
         ),
       ),

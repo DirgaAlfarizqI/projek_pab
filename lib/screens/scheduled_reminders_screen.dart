@@ -187,7 +187,7 @@ class _ScheduledRemindersScreenState extends State<ScheduledRemindersScreen> {
                                         ),
                                         const SizedBox(height: 2),
                                         Text(
-                                          '${plot?.name ?? "Semua Lahan"} • $repeatText',
+                                          '${plot?.name ?? "Semua Lahan"} ($repeatText)',
                                           style: const TextStyle(
                                             fontSize: 12.5,
                                             color: AppTheme.textSecondary,
@@ -215,10 +215,10 @@ class _ScheduledRemindersScreenState extends State<ScheduledRemindersScreen> {
                                           CrossAxisAlignment.start,
                                       children: [
                                         Text(
-                                          'Jadwal Berikutnya: ${AppFormatters.date(nextOcc)} • ${_formatTime(nextOcc)}',
+                                          'Jadwal berikutnya: ${AppFormatters.date(nextOcc)}, ${_formatTime(nextOcc)}',
                                           style: const TextStyle(
                                             fontSize: 12.5,
-                                            fontWeight: FontWeight.w700,
+                                            fontWeight: FontWeight.w600,
                                             color: AppTheme.darkGreen,
                                           ),
                                         ),

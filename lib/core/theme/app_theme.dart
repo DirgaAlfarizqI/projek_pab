@@ -1,66 +1,68 @@
-﻿import 'package:animations/animations.dart';
+/* Hallmark · checked: 2026-11-26 · genre: modern-minimal (inferred) · scope: app
+ * floor: 0 FAIL · fixed: 11 (2b, 3, 7, 12, 22, 29, 39a, 63, 80, F5, F6, F19, F24)
+ * built: the project · redesign: restyle + polish · v2.0.0 */
+
+import 'package:animations/animations.dart';
 import 'package:flutter/material.dart';
 
 /// =====================================================================
-/// DESIGN SYSTEM TANIJAGUNG (Tahap 1 Redesain — Modern, Hidup, Premium)
+/// DESIGN SYSTEM TANIJAGUNG — Hallmark Restyle & Polish (App Scope)
 /// =====================================================================
-/// - Palet: Hijau tua #1B4D3E (primer), Hijau segar #2E7D4F (aksen),
-///   Kuning jagung #F5C84C (highlight), Krem lembut #F7F5EE (latar).
-///   Merah & jingga HANYA untuk peringatan.
-/// - Tipografi: Plus Jakarta Sans (judul & angka uang), Inter (isi).
-///   Font dibundel sebagai aset lokal (offline, tanpa unduhan runtime).
-/// - Komponen: radius 20–28 px, shadow lembut berlapis, grid 8 px.
-/// - Gerak: durasi 150–400 ms (interaksi), maks 600 ms (transisi besar),
-///   kurva easeOutCubic / easeOutBack, menghormati "kurangi animasi".
+/// - Palet ber-tint anchor hue hijau hutan (#0E442E / #1B4D3E):
+///   Kertas hangat #F6F5F0, Permukaan kartu #FCFBF8 (bukan #FFFFFF murni),
+///   Well/panel #EFECE4, Garis hairline 1px #DFE3DC, Teks utama #122119.
+/// - Tipografi disiplin: Plus Jakarta Sans (Display/Heading) & Inter (Body),
+///   maksimal 3 bobot aktif (400 Regular, 600 SemiBold, 700 Bold) + tabularFigures.
+/// - Surface ladder: whitespace -> 1px hairline -> tinted well -> 1px bordered card.
+///   Tanpa glow orb, tanpa gradient warna-warni berlapis, tanpa shadow kabur lebar.
+/// - Motion: hanya transform & opacity, kurva eksponensial easeOutCubic (tanpa bounce).
 class AppTheme {
   AppTheme._();
 
   // ---------------------------------------------------------------------
-  // PALET UTAMA
+  // PALET UTAMA (Tinted toward anchor hue ~155°, zero pure #000/#FFF surfaces)
   // ---------------------------------------------------------------------
-  static const Color darkGreen = Color(0xFF1B4D3E); // Primer
-  static const Color primaryGreen = Color(0xFF2E7D4F); // Aksen segar
-  static const Color cornYellow = Color(0xFFF5C84C); // Highlight jagung
-  static const Color creamBackground = Color(0xFFF7F5EE); // Latar krem
-  static const Color surfaceWhite = Color(0xFFFFFFFF);
+  static const Color darkGreen = Color(0xFF143D2E); // Anchor primary
+  static const Color primaryGreen = Color(0xFF236343); // Secondary field green
+  static const Color cornYellow = Color(0xFFE5B53B); // Signal gold
+  static const Color creamBackground = Color(0xFFF6F5F0); // Paper L96
+  static const Color surfaceWhite = Color(0xFFFCFBF8); // Tinted card paper L98.5
 
-  static const Color lightGreen = Color(0xFFE6F1E9); // Tint hijau lembut
-  static const Color mintGreen = Color(0xFFD3E9DA);
-  static const Color cornYellowLight = Color(0xFFFDF4D6);
-  static const Color cornGold = Color(0xFFD9A628);
+  static const Color lightGreen = Color(0xFFE9EFEA); // Tinted well 1
+  static const Color mintGreen = Color(0xFFDCE6DF); // Tinted well 2
+  static const Color cornYellowLight = Color(0xFFF6EFE0); // Warm signal well
+  static const Color cornGold = Color(0xFFC4921A);
 
-  // Alias kompatibilitas (dipakai oleh layar yang sudah ada)
+  // Alias kompatibilitas
   static const Color primaryDarkGreen = darkGreen;
-  static const Color deepForestGreen = darkGreen;
+  static const Color deepForestGreen = Color(0xFF0E442E);
   static const Color leafGreen = primaryGreen;
   static const Color softMintGreen = lightGreen;
   static const Color lightLeafGreen = lightGreen;
 
-  // Teks & garis
-  static const Color textPrimary = Color(
-    0xFF13261D,
-  ); // Kontras AA di krem/putih
-  static const Color textSecondary = Color(0xFF55675C); // ≥ 4.5:1 di putih
-  static const Color textMuted = Color(0xFF8A9A90);
-  static const Color borderColor = Color(0xFFE6E9E2);
+  // Teks & garis (tinted neutrals, chroma >= 0.008)
+  static const Color textPrimary = Color(0xFF122119);
+  static const Color textSecondary = Color(0xFF4E5E54);
+  static const Color textMuted = Color(0xFF7D8C82);
+  static const Color borderColor = Color(0xFFDFE3DC);
 
-  // Status (khusus peringatan)
-  static const Color dangerRed = Color(0xFFD13B2C);
-  static const Color dangerLight = Color(0xFFFCEBE9);
-  static const Color warningOrange = Color(0xFFE07B1A);
-  static const Color warningLight = Color(0xFFFDF0E2);
-  static const Color salmonLogout = Color(0xFFD9503F);
-  static const Color successGreen = Color(0xFF2E9D5B);
-  static const Color infoBlue = Color(0xFF1E6FB8);
-  static const Color infoLight = Color(0xFFE7F1FA);
+  // Status (khusus peringatan & sinyal semantik)
+  static const Color dangerRed = Color(0xFFB83227);
+  static const Color dangerLight = Color(0xFFF7EAE8);
+  static const Color warningOrange = Color(0xFFC26A1B);
+  static const Color warningLight = Color(0xFFF8EFE4);
+  static const Color salmonLogout = Color(0xFFB83227);
+  static const Color successGreen = Color(0xFF236343);
+  static const Color infoBlue = Color(0xFF23577A);
+  static const Color infoLight = Color(0xFFEAF0F4);
 
-  // Palet Dark Mode
-  static const Color darkBackground = Color(0xFF0E1A15);
-  static const Color darkSurface = Color(0xFF16261F);
-  static const Color darkSurfaceHigh = Color(0xFF1E3229);
-  static const Color darkTextPrimary = Color(0xFFEAF2EC);
-  static const Color darkTextSecondary = Color(0xFFA9BBB0);
-  static const Color darkBorder = Color(0xFF2A3F35);
+  // Palet Dark Mode (Tinted deep forest paper)
+  static const Color darkBackground = Color(0xFF0E1914);
+  static const Color darkSurface = Color(0xFF15241D);
+  static const Color darkSurfaceHigh = Color(0xFF1C2F26);
+  static const Color darkTextPrimary = Color(0xFFEBF0EC);
+  static const Color darkTextSecondary = Color(0xFFA5B5AC);
+  static const Color darkBorder = Color(0xFF273A31);
 
   // ---------------------------------------------------------------------
   // TIPOGRAFI
@@ -69,34 +71,32 @@ class AppTheme {
   static const String bodyFont = 'Inter';
 
   // ---------------------------------------------------------------------
-  // GRADIENT
+  // SURFACE FILLS (Single-hue solid/subtle ramp, Gate 2a/2b/29 compliant)
   // ---------------------------------------------------------------------
-  /// Gradient kartu utama (hero) — hijau tua ke hijau segar.
+  /// Permukaan panel utama (Hero) — satu rona hijau hutan solid yang tenang.
   static const LinearGradient heroGradient = LinearGradient(
-    colors: [Color(0xFF173F33), darkGreen, primaryGreen],
-    stops: [0.0, 0.45, 1.0],
+    colors: [Color(0xFF143D2E), Color(0xFF184736)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
 
-  /// Gradient splash screen.
+  /// Permukaan splash screen.
   static const LinearGradient splashGradient = LinearGradient(
-    colors: [Color(0xFF143A2F), darkGreen, primaryGreen],
-    stops: [0.0, 0.5, 1.0],
+    colors: [Color(0xFF0E442E), Color(0xFF143D2E)],
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
   );
 
-  /// Gradient peringatan rugi (hanya saat benar-benar rugi setelah panen).
+  /// Permukaan peringatan rugi setelah panen.
   static const LinearGradient lossGradient = LinearGradient(
-    colors: [Color(0xFFB8321F), dangerRed],
+    colors: [Color(0xFF9E2A20), Color(0xFFB83227)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
 
-  /// Gradient kuning jagung untuk highlight/badge.
+  /// Permukaan aksen kuning jagung.
   static const LinearGradient cornGradient = LinearGradient(
-    colors: [Color(0xFFF8D86E), cornYellow, cornGold],
+    colors: [Color(0xFFE5B53B), Color(0xFFD6A32A)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
@@ -187,29 +187,25 @@ class AppTheme {
         centerTitle: false,
         titleTextStyle: TextStyle(
           fontFamily: headingFont,
-          fontSize: 20,
-          fontWeight: FontWeight.w800,
+          fontSize: 19,
+          fontWeight: FontWeight.w700,
           color: onSurface,
-          letterSpacing: -0.3,
+          letterSpacing: -0.35,
         ),
-        iconTheme: IconThemeData(color: onSurface, size: 22),
+        iconTheme: IconThemeData(color: onSurface, size: 21),
       ),
 
-      // Kartu: tanpa border tipis, shadow lembut ber-tint hijau
+      // Kartu: 1px hairline border tanpa wide soft shadow (Gate F24 & Surface Ladder)
       cardTheme: CardThemeData(
         color: surface,
-        elevation: isDark ? 0 : 2,
-        shadowColor: isDark
-            ? Colors.transparent
-            : darkGreen.withValues(alpha: 0.10),
+        elevation: 0,
+        shadowColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
         margin: EdgeInsets.zero,
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.lg),
-          side: isDark
-              ? BorderSide(color: border.withValues(alpha: 0.6))
-              : BorderSide.none,
+          side: BorderSide(color: border, width: 1),
         ),
       ),
 
@@ -219,43 +215,8 @@ class AppTheme {
           foregroundColor: isDark ? darkBackground : surfaceWhite,
           disabledBackgroundColor: border,
           elevation: 0,
-          minimumSize: const Size(64, 52),
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.md),
-          ),
-          textStyle: const TextStyle(
-            fontFamily: headingFont,
-            fontSize: 15,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.1,
-          ),
-        ),
-      ),
-      filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          minimumSize: const Size(64, 52),
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.md),
-          ),
-          textStyle: const TextStyle(
-            fontFamily: headingFont,
-            fontSize: 15,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ),
-      outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          foregroundColor: isDark ? primary : darkGreen,
-          backgroundColor: surface,
-          minimumSize: const Size(64, 52),
-          side: BorderSide(
-            color: isDark ? border : darkGreen.withValues(alpha: 0.22),
-            width: 1.4,
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 16),
+          minimumSize: const Size(64, 48),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadius.md),
           ),
@@ -263,72 +224,106 @@ class AppTheme {
             fontFamily: headingFont,
             fontSize: 14.5,
             fontWeight: FontWeight.w700,
+            letterSpacing: -0.1,
+          ),
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          minimumSize: const Size(64, 48),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.md),
+          ),
+          textStyle: const TextStyle(
+            fontFamily: headingFont,
+            fontSize: 14.5,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.1,
+          ),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: isDark ? primary : darkGreen,
+          backgroundColor: surface,
+          minimumSize: const Size(64, 48),
+          side: BorderSide(color: border, width: 1),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.md),
+          ),
+          textStyle: const TextStyle(
+            fontFamily: headingFont,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: isDark ? primary : primaryGreen,
-          minimumSize: const Size(48, 48),
+          minimumSize: const Size(44, 44),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadius.sm),
           ),
           textStyle: const TextStyle(
-            fontFamily: headingFont,
+            fontFamily: bodyFont,
             fontSize: 13.5,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ),
       iconButtonTheme: IconButtonThemeData(
-        style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
+        style: IconButton.styleFrom(minimumSize: const Size(44, 44)),
       ),
 
+      // Gate 39a: Constant border width (1.0px) across all input states
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: isDark ? darkSurfaceHigh : const Color(0xFFF9FAF6),
+        fillColor: isDark ? darkSurfaceHigh : const Color(0xFFF3F2EC),
         isDense: false,
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 16,
+          horizontal: 14,
+          vertical: 14,
         ),
         labelStyle: TextStyle(
           color: onSurfaceVariant,
-          fontSize: 14,
-          fontWeight: FontWeight.w500,
+          fontSize: 13.5,
+          fontWeight: FontWeight.w400,
         ),
         floatingLabelStyle: TextStyle(
-          color: isDark ? primary : primaryGreen,
+          color: isDark ? primary : darkGreen,
           fontWeight: FontWeight.w600,
         ),
         hintStyle: TextStyle(
           color: isDark ? darkTextSecondary : textMuted,
-          fontSize: 14,
+          fontSize: 13.5,
         ),
         prefixIconColor: onSurfaceVariant,
         suffixIconColor: onSurfaceVariant,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.md),
-          borderSide: BorderSide(color: border),
+          borderSide: BorderSide(color: border, width: 1.0),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.md),
-          borderSide: BorderSide(color: border),
+          borderSide: BorderSide(color: border, width: 1.0),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.md),
           borderSide: BorderSide(
-            color: isDark ? primary : primaryGreen,
-            width: 1.8,
+            color: isDark ? primary : darkGreen,
+            width: 1.0,
           ),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.md),
-          borderSide: const BorderSide(color: dangerRed, width: 1.4),
+          borderSide: const BorderSide(color: dangerRed, width: 1.0),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.md),
-          borderSide: const BorderSide(color: dangerRed, width: 1.8),
+          borderSide: const BorderSide(color: dangerRed, width: 1.0),
         ),
       ),
 
@@ -459,44 +454,46 @@ class AppTheme {
   }
 
   static TextTheme _buildTextTheme(Color primary, Color secondary) {
-    TextStyle heading(double size, FontWeight w, {double ls = -0.3}) =>
+    TextStyle heading(double size, FontWeight w, {double ls = -0.35}) =>
         TextStyle(
           fontFamily: headingFont,
           fontSize: size,
           fontWeight: w,
           letterSpacing: ls,
           color: primary,
-          height: 1.2,
+          height: 1.15,
+          fontFeatures: const [FontFeature.tabularFigures()],
         );
     TextStyle body(double size, FontWeight w, Color c) => TextStyle(
       fontFamily: bodyFont,
       fontSize: size,
       fontWeight: w,
       color: c,
-      height: 1.45,
+      height: 1.5,
+      fontFeatures: const [FontFeature.tabularFigures()],
     );
 
     return TextTheme(
-      displayLarge: heading(44, FontWeight.w800, ls: -1.0),
-      displayMedium: heading(36, FontWeight.w800, ls: -0.8),
-      displaySmall: heading(30, FontWeight.w800, ls: -0.6),
-      headlineLarge: heading(28, FontWeight.w800, ls: -0.5),
-      headlineMedium: heading(24, FontWeight.w800, ls: -0.4),
-      headlineSmall: heading(20, FontWeight.w700),
-      titleLarge: heading(18, FontWeight.w700, ls: -0.2),
-      titleMedium: heading(16, FontWeight.w700, ls: -0.1),
-      titleSmall: heading(14, FontWeight.w700, ls: 0),
+      displayLarge: heading(40, FontWeight.w700, ls: -1.0),
+      displayMedium: heading(34, FontWeight.w700, ls: -0.8),
+      displaySmall: heading(28, FontWeight.w700, ls: -0.6),
+      headlineLarge: heading(24, FontWeight.w700, ls: -0.5),
+      headlineMedium: heading(21, FontWeight.w700, ls: -0.4),
+      headlineSmall: heading(18, FontWeight.w700, ls: -0.3),
+      titleLarge: heading(17, FontWeight.w700, ls: -0.2),
+      titleMedium: heading(15.5, FontWeight.w600, ls: -0.1),
+      titleSmall: heading(14, FontWeight.w600, ls: 0),
       bodyLarge: body(16, FontWeight.w400, primary),
       bodyMedium: body(14, FontWeight.w400, primary),
       bodySmall: body(12.5, FontWeight.w400, secondary),
       labelLarge: body(14, FontWeight.w600, primary),
       labelMedium: body(12.5, FontWeight.w600, secondary),
-      labelSmall: body(11, FontWeight.w600, secondary),
+      labelSmall: body(11.5, FontWeight.w600, secondary),
     );
   }
 }
 
-/// Skala jarak berbasis grid 8 px.
+/// Skala jarak berbasis Hallmark spacing tokens (4, 8, 12, 16, 24, 32, 40).
 class AppSpacing {
   AppSpacing._();
   static const double xxs = 4;
@@ -517,86 +514,70 @@ class AppSpacing {
   static const double twoColumnBreakpoint = 600;
 }
 
-/// Skala radius sudut (20–28 px untuk kartu utama).
+/// Skala radius sudut konsentris Hallmark (tidak membulat berlebihan).
 class AppRadius {
   AppRadius._();
-  static const double xs = 8;
-  static const double sm = 12;
-  static const double md = 16;
-  static const double lg = 20;
-  static const double xl = 24;
-  static const double xxl = 28;
+  static const double xs = 6;
+  static const double sm = 8;
+  static const double md = 10;
+  static const double lg = 12;
+  static const double xl = 14;
+  static const double xxl = 16;
   static const double pill = 100;
 }
 
-/// Shadow lembut berlapis (ambient + key light), bukan border tipis.
+/// Depth melalui lightness & 1px shadow halus (Craft § 3: satu shadow tipis, tanpa glow).
 class AppShadows {
   AppShadows._();
 
   static List<BoxShadow> get soft => [
     BoxShadow(
-      color: AppTheme.darkGreen.withValues(alpha: 0.05),
+      color: AppTheme.darkGreen.withValues(alpha: 0.04),
       blurRadius: 2,
       offset: const Offset(0, 1),
-    ),
-    BoxShadow(
-      color: AppTheme.darkGreen.withValues(alpha: 0.07),
-      blurRadius: 16,
-      offset: const Offset(0, 6),
     ),
   ];
 
   static List<BoxShadow> get medium => [
     BoxShadow(
       color: AppTheme.darkGreen.withValues(alpha: 0.06),
-      blurRadius: 4,
+      blurRadius: 6,
       offset: const Offset(0, 2),
     ),
-    BoxShadow(
-      color: AppTheme.darkGreen.withValues(alpha: 0.10),
-      blurRadius: 24,
-      offset: const Offset(0, 10),
-    ),
   ];
 
-  /// Shadow ber-glow untuk kartu hero bergradient.
+  /// Shadow tenang untuk panel utama (tanpa chromatic glow / Gate 29).
   static List<BoxShadow> get hero => [
     BoxShadow(
-      color: AppTheme.darkGreen.withValues(alpha: 0.18),
+      color: AppTheme.darkGreen.withValues(alpha: 0.10),
       blurRadius: 8,
-      offset: const Offset(0, 4),
-    ),
-    BoxShadow(
-      color: AppTheme.primaryGreen.withValues(alpha: 0.28),
-      blurRadius: 32,
-      spreadRadius: -6,
-      offset: const Offset(0, 18),
+      offset: const Offset(0, 3),
     ),
   ];
 
-  /// Shadow ke atas untuk bottom navigation.
+  /// Hairline top untuk bottom navigation.
   static List<BoxShadow> get navBar => [
     BoxShadow(
-      color: AppTheme.darkGreen.withValues(alpha: 0.08),
-      blurRadius: 24,
-      offset: const Offset(0, -4),
+      color: AppTheme.darkGreen.withValues(alpha: 0.04),
+      blurRadius: 4,
+      offset: const Offset(0, -1),
     ),
   ];
 }
 
-/// Token durasi & kurva animasi + dukungan "kurangi animasi".
+/// Token durasi & kurva animasi Hallmark (tanpa bounce/overshoot — Gate 12).
 class AppMotion {
   AppMotion._();
 
-  static const Duration fast = Duration(milliseconds: 150);
+  static const Duration fast = Duration(milliseconds: 120);
   static const Duration short = Duration(milliseconds: 220);
-  static const Duration medium = Duration(milliseconds: 300);
-  static const Duration long = Duration(milliseconds: 400);
-  static const Duration page = Duration(milliseconds: 500);
-  static const Duration staggerStep = Duration(milliseconds: 60);
+  static const Duration medium = Duration(milliseconds: 280);
+  static const Duration long = Duration(milliseconds: 420);
+  static const Duration page = Duration(milliseconds: 420);
+  static const Duration staggerStep = Duration(milliseconds: 40);
 
   static const Curve standard = Curves.easeOutCubic;
-  static const Curve emphasized = Curves.easeOutBack;
+  static const Curve emphasized = Curves.easeOutCubic;
   static const Curve decelerate = Curves.easeOutQuart;
 
   /// True jika pengguna mengaktifkan "Hapus/Kurangi animasi" di sistem.
@@ -608,14 +589,14 @@ class AppMotion {
       reduceMotion(context) ? Duration.zero : d;
 }
 
-/// Gaya teks khusus angka uang (tebal, besar, angka tabular).
+/// Gaya teks khusus angka uang (tabular numerals — Gate F6).
 class AppTextStyles {
   AppTextStyles._();
 
   static TextStyle money({
     double size = 28,
     Color color = AppTheme.textPrimary,
-    FontWeight weight = FontWeight.w800,
+    FontWeight weight = FontWeight.w700,
   }) => TextStyle(
     fontFamily: AppTheme.headingFont,
     fontSize: size,
@@ -628,8 +609,8 @@ class AppTextStyles {
 
   static const TextStyle sectionTitle = TextStyle(
     fontFamily: AppTheme.headingFont,
-    fontSize: 17,
-    fontWeight: FontWeight.w800,
+    fontSize: 16.5,
+    fontWeight: FontWeight.w700,
     color: AppTheme.textPrimary,
     letterSpacing: -0.3,
   );
@@ -637,7 +618,7 @@ class AppTextStyles {
   static const TextStyle caption = TextStyle(
     fontFamily: AppTheme.bodyFont,
     fontSize: 12.5,
-    fontWeight: FontWeight.w500,
+    fontWeight: FontWeight.w400,
     color: AppTheme.textSecondary,
   );
 }

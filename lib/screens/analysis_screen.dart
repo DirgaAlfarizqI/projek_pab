@@ -228,113 +228,107 @@ class _FinanceAnalysisContentState extends State<_FinanceAnalysisContent> {
         const SizedBox(height: AppSpacing.md),
 
         if (widget.subTab == 0) ...[
-          // 3. Total Pendapatan & Total Pengeluaran (Count-Up)
+          // 3. Total Pendapatan & Total Pengeluaran (Label & Nominal Tampil Utuh Tanpa Terpotong)
           StaggeredEntrance(
             index: 2,
-            child: Row(
-              children: [
-                Expanded(
-                  child: SoftCard(
-                    radius: AppRadius.xl,
-                    padding: const EdgeInsets.all(AppSpacing.md),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Container(
-                              width: 8,
-                              height: 8,
-                              decoration: const BoxDecoration(
-                                color: AppTheme.primaryGreen,
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            Expanded(
-                              child: Text(
-                                'Total Pendapatan',
-                                style: TextStyle(
-                                  fontSize: 12.5,
-                                  color: colors.textSecondary,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        if (hasHarvest)
-                          AnimatedCountUp(
-                            value: revenue,
-                            formatter: AppFormatters.currency,
-                            style: AppTextStyles.money(
-                              size: 18,
-                              color: colors.textPrimary,
-                            ),
-                          )
-                        else
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: SoftCard(
+                      radius: AppRadius.xl,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 14,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
                           Text(
-                            'Belum Panen',
+                            'Total Pendapatan',
+                            maxLines: 2,
                             style: TextStyle(
-                              fontFamily: AppTheme.headingFont,
-                              fontSize: 17,
-                              fontWeight: FontWeight.w800,
-                              color: colors.textPrimary,
+                              fontSize: 12.5,
+                              color: colors.textSecondary,
+                              fontWeight: FontWeight.w600,
+                              height: 1.25,
                             ),
-                            overflow: TextOverflow.ellipsis,
                           ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: SoftCard(
-                    radius: AppRadius.xl,
-                    padding: const EdgeInsets.all(AppSpacing.md),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Container(
-                              width: 8,
-                              height: 8,
-                              decoration: const BoxDecoration(
-                                color: AppTheme.cornYellow,
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            Expanded(
-                              child: Text(
-                                'Total Pengeluaran',
-                                style: TextStyle(
-                                  fontSize: 12.5,
-                                  color: colors.textSecondary,
-                                  fontWeight: FontWeight.w600,
+                          const SizedBox(height: 8),
+                          if (hasHarvest)
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: AnimatedCountUp(
+                                value: revenue,
+                                formatter: AppFormatters.currency,
+                                style: AppTextStyles.money(
+                                  size: 18,
+                                  color: colors.textPrimary,
                                 ),
-                                overflow: TextOverflow.ellipsis,
+                              ),
+                            )
+                          else
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                'Belum Panen',
+                                style: TextStyle(
+                                  fontFamily: AppTheme.headingFont,
+                                  fontSize: 16.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: colors.textPrimary,
+                                ),
                               ),
                             ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        AnimatedCountUp(
-                          value: expenses,
-                          formatter: AppFormatters.currency,
-                          style: AppTextStyles.money(
-                            size: 18,
-                            color: colors.textPrimary,
-                          ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              ],
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: SoftCard(
+                      radius: AppRadius.xl,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 14,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            'Total Pengeluaran',
+                            maxLines: 2,
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              color: colors.textSecondary,
+                              fontWeight: FontWeight.w600,
+                              height: 1.25,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: AnimatedCountUp(
+                              value: expenses,
+                              formatter: AppFormatters.currency,
+                              style: AppTextStyles.money(
+                                size: 18,
+                                color: colors.textPrimary,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 14),
@@ -384,7 +378,7 @@ class _FinanceAnalysisContentState extends State<_FinanceAnalysisContent> {
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                'Total Pengeluaran: ${AppFormatters.currency(expenses)} • Untung/rugi dihitung setelah panen diisi.',
+                                'Total Pengeluaran: ${AppFormatters.currency(expenses)} (untung/rugi dihitung setelah panen diisi)',
                                 style: const TextStyle(
                                   color: AppTheme.textSecondary,
                                   fontSize: 12.5,
@@ -960,7 +954,7 @@ class _FinanceAnalysisContentState extends State<_FinanceAnalysisContent> {
                               ),
                               const SizedBox(width: 8),
                               Text(
-                                '${plotCycles.length} Musim • ${AppFormatters.formatWeightByPreference(plotTons, user.preferredWeightUnit)}',
+                                '${plotCycles.length} Musim, ${AppFormatters.formatWeightByPreference(plotTons, user.preferredWeightUnit)}',
                                 style: TextStyle(
                                   fontSize: 12,
                                   color: colors.textSecondary,

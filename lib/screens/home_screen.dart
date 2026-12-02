@@ -84,7 +84,7 @@ class HomeScreen extends StatelessWidget {
           upcomingItems.add(
             _UpcomingScheduleItem(
               title: act.name,
-              subtitle: '${AppFormatters.date(act.date)} • ${act.activityType}',
+              subtitle: '${AppFormatters.date(act.date)}, ${act.activityType}',
               dateTime: act.date,
               isReminder: false,
             ),
@@ -104,7 +104,7 @@ class HomeScreen extends StatelessWidget {
               title:
                   '${rem.activityType}${plot != null ? " (${plot.name})" : ""}',
               subtitle:
-                  '${AppFormatters.date(nextDt)} • $timeStr • Pengingat ${rem.repeatType}',
+                  '${AppFormatters.date(nextDt)}, $timeStr (Pengingat ${rem.repeatType})',
               dateTime: nextDt,
               isReminder: true,
             ),
@@ -206,268 +206,172 @@ class HomeScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: AppSpacing.lg),
 
-                    // 2. Hero Card Keuangan Modern (Gradient Halus, Shadow Berlapis, Count-Up, PulseBadge, Input Modal Awal)
+                    // 2. Hero Card Keuangan Modern (Bebas Glow Orb & Colored Halo — Hallmark Gate 29)
                     StaggeredEntrance(
                       index: 1,
                       child: Container(
                         decoration: BoxDecoration(
-                          gradient: AppTheme.heroGradient,
-                          borderRadius: BorderRadius.circular(AppRadius.xxl),
-                          boxShadow: AppShadows.hero,
+                          color: AppTheme.darkGreen,
+                          borderRadius: BorderRadius.circular(AppRadius.xl),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.10),
+                          ),
                         ),
                         clipBehavior: Clip.antiAlias,
-                        child: Stack(
-                          children: [
-                            // Ornamen lingkaran cahaya lembut di sudut kanan atas
-                            Positioned(
-                              top: -40,
-                              right: -30,
-                              child: IgnorePointer(
-                                child: Container(
-                                  width: 150,
-                                  height: 150,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: Colors.white.withValues(alpha: 0.06),
-                                  ),
+                        child: Padding(
+                          padding: const EdgeInsets.all(20),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              InkWell(
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.md,
+                                ),
+                                onTap: () => onNavigateTab(3),
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Flexible(
+                                          child: Text(
+                                            hasHarvest
+                                                ? (overallProfitLoss >= 0
+                                                      ? 'Keuntungan Bersih'
+                                                      : 'Kerugian Bersih')
+                                                : 'Total Pengeluaran',
+                                            style: const TextStyle(
+                                              color: Color(0xFFD9ECE0),
+                                              fontSize: 13.5,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                        PulseBadge(
+                                          label: statusBadgeText,
+                                          background: statusBadgeBgColor,
+                                          foreground: statusBadgeTextColor,
+                                          icon: statusBadgeIcon,
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 10),
+                                    // Angka utama dengan font Plus Jakarta Sans tabular
+                                    AnimatedCountUp(
+                                      value: hasHarvest
+                                          ? overallProfitLoss
+                                          : totalAllExpenses,
+                                      formatter: AppFormatters.currency,
+                                      style: AppTextStyles.money(
+                                        size: 30,
+                                        color: Colors.white,
+                                        weight: FontWeight.w700,
+                                      ),
+                                    ),
+                                    if (!hasHarvest) ...[
+                                      const SizedBox(height: 6),
+                                      const Text(
+                                        'Menunggu data panen untuk menghitung untung/rugi',
+                                        style: TextStyle(
+                                          color: Color(0xFFD9ECE0),
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ],
+                                  ],
                                 ),
                               ),
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.all(22),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  InkWell(
+                              const Padding(
+                                padding: EdgeInsets.symmetric(vertical: 14),
+                                child: Divider(
+                                  color: Colors.white24,
+                                  height: 1,
+                                ),
+                              ),
+
+                              // Baris Modal Awal (Bisa Diedit Langsung dari Kartu)
+                              PressableScale(
+                                onTap: () => _showEditInitialCapitalSheet(
+                                  context,
+                                  service,
+                                  initialCapital,
+                                ),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 10,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(
+                                      alpha: 0.08,
+                                    ),
                                     borderRadius: BorderRadius.circular(
                                       AppRadius.md,
                                     ),
-                                    onTap: () => onNavigateTab(3),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            Flexible(
-                                              child: Text(
-                                                hasHarvest
-                                                    ? (overallProfitLoss >= 0
-                                                          ? 'Keuntungan Bersih'
-                                                          : 'Kerugian Bersih')
-                                                    : 'Total Pengeluaran',
-                                                style: const TextStyle(
-                                                  color: Color(0xFFD9ECE0),
-                                                  fontSize: 13.5,
-                                                  fontWeight: FontWeight.w600,
-                                                ),
-                                                overflow: TextOverflow.ellipsis,
-                                              ),
-                                            ),
-                                            PulseBadge(
-                                              label: statusBadgeText,
-                                              background: statusBadgeBgColor,
-                                              foreground: statusBadgeTextColor,
-                                              icon: statusBadgeIcon,
-                                            ),
-                                          ],
-                                        ),
-                                        const SizedBox(height: 10),
-                                        // Angka utama menghitung naik (Count-Up) dengan font Plus Jakarta Sans tebal
-                                        AnimatedCountUp(
-                                          value: hasHarvest
-                                              ? overallProfitLoss
-                                              : totalAllExpenses,
-                                          formatter: AppFormatters.currency,
-                                          style: AppTextStyles.money(
-                                            size: 30,
-                                            color: Colors.white,
-                                            weight: FontWeight.w800,
-                                          ),
-                                        ),
-                                        if (!hasHarvest) ...[
-                                          const SizedBox(height: 6),
-                                          const Text(
-                                            'Menunggu data panen untuk menghitung untung/rugi',
-                                            style: TextStyle(
-                                              color: Color(0xFFD9ECE0),
-                                              fontSize: 12,
-                                            ),
-                                          ),
-                                        ],
-                                      ],
-                                    ),
-                                  ),
-                                  const Padding(
-                                    padding: EdgeInsets.symmetric(vertical: 14),
-                                    child: Divider(
-                                      color: Colors.white24,
-                                      height: 1,
-                                    ),
-                                  ),
-
-                                  // Baris Modal Awal (Bisa Diedit Langsung dari Kartu)
-                                  PressableScale(
-                                    onTap: () => _showEditInitialCapitalSheet(
-                                      context,
-                                      service,
-                                      initialCapital,
-                                    ),
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 12,
-                                        vertical: 10,
+                                    border: Border.all(
+                                      color: Colors.white.withValues(
+                                        alpha: 0.14,
                                       ),
-                                      decoration: BoxDecoration(
-                                        color: Colors.white.withValues(
-                                          alpha: 0.11,
+                                    ),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      const Icon(
+                                        Icons.account_balance_wallet_outlined,
+                                        size: 17,
+                                        color: AppTheme.cornYellow,
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: Text(
+                                          'Modal Awal: ${AppFormatters.currency(initialCapital)}',
+                                          style: const TextStyle(
+                                            fontFamily: AppTheme.headingFont,
+                                            color: Colors.white,
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w700,
+                                            fontFeatures: [
+                                              FontFeature.tabularFigures(),
+                                            ],
+                                          ),
+                                          overflow: TextOverflow.ellipsis,
                                         ),
-                                        borderRadius: BorderRadius.circular(
-                                          AppRadius.md,
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 9,
+                                          vertical: 4,
                                         ),
-                                        border: Border.all(
+                                        decoration: BoxDecoration(
                                           color: Colors.white.withValues(
                                             alpha: 0.14,
                                           ),
-                                        ),
-                                      ),
-                                      child: Row(
-                                        children: [
-                                          const Icon(
-                                            Icons
-                                                .account_balance_wallet_outlined,
-                                            size: 17,
-                                            color: AppTheme.cornYellow,
+                                          borderRadius: BorderRadius.circular(
+                                            AppRadius.xs,
                                           ),
-                                          const SizedBox(width: 8),
-                                          Expanded(
-                                            child: Text(
-                                              'Modal Awal: ${AppFormatters.currency(initialCapital)}',
-                                              style: const TextStyle(
+                                        ),
+                                        child: const Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Icon(
+                                              Icons.edit_outlined,
+                                              size: 13,
+                                              color: Colors.white,
+                                            ),
+                                            SizedBox(width: 4),
+                                            Text(
+                                              'Ubah',
+                                              style: TextStyle(
                                                 fontFamily:
                                                     AppTheme.headingFont,
                                                 color: Colors.white,
-                                                fontSize: 13,
-                                                fontWeight: FontWeight.w700,
-                                              ),
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
-                                          ),
-                                          const SizedBox(width: 6),
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 9,
-                                              vertical: 4,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color: Colors.white.withValues(
-                                                alpha: 0.18,
-                                              ),
-                                              borderRadius:
-                                                  BorderRadius.circular(
-                                                    AppRadius.xs,
-                                                  ),
-                                            ),
-                                            child: const Row(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                Icon(
-                                                  Icons.edit_outlined,
-                                                  size: 13,
-                                                  color: Colors.white,
-                                                ),
-                                                SizedBox(width: 4),
-                                                Text(
-                                                  'Ubah',
-                                                  style: TextStyle(
-                                                    fontFamily:
-                                                        AppTheme.headingFont,
-                                                    color: Colors.white,
-                                                    fontSize: 11,
-                                                    fontWeight: FontWeight.w700,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 14),
-
-                                  // Total Pendapatan & Total Pengeluaran
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            const Text(
-                                              'Total Pendapatan',
-                                              style: TextStyle(
-                                                color: Color(0xFFD9ECE0),
-                                                fontSize: 12,
-                                              ),
-                                            ),
-                                            const SizedBox(height: 4),
-                                            if (hasHarvest)
-                                              AnimatedCountUp(
-                                                value: totalRevenue,
-                                                formatter:
-                                                    AppFormatters.currency,
-                                                style: AppTextStyles.money(
-                                                  size: 15.5,
-                                                  color: Colors.white,
-                                                  weight: FontWeight.w700,
-                                                ),
-                                              )
-                                            else
-                                              const Text(
-                                                'Belum Panen',
-                                                style: TextStyle(
-                                                  fontFamily:
-                                                      AppTheme.headingFont,
-                                                  color: Colors.white,
-                                                  fontSize: 15,
-                                                  fontWeight: FontWeight.w700,
-                                                ),
-                                                overflow: TextOverflow.ellipsis,
-                                              ),
-                                          ],
-                                        ),
-                                      ),
-                                      Container(
-                                        width: 1,
-                                        height: 34,
-                                        color: Colors.white24,
-                                        margin: const EdgeInsets.symmetric(
-                                          horizontal: 12,
-                                        ),
-                                      ),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            const Text(
-                                              'Total Pengeluaran',
-                                              style: TextStyle(
-                                                color: Color(0xFFD9ECE0),
-                                                fontSize: 12,
-                                              ),
-                                            ),
-                                            const SizedBox(height: 4),
-                                            AnimatedCountUp(
-                                              value: totalAllExpenses,
-                                              formatter: AppFormatters.currency,
-                                              style: AppTextStyles.money(
-                                                size: 15.5,
-                                                color: Colors.white,
-                                                weight: FontWeight.w700,
+                                                fontSize: 11,
+                                                fontWeight: FontWeight.w600,
                                               ),
                                             ),
                                           ],
@@ -475,23 +379,101 @@ class HomeScreen extends StatelessWidget {
                                       ),
                                     ],
                                   ),
+                                ),
+                              ),
+                              const SizedBox(height: 14),
+
+                              // Total Pendapatan & Total Pengeluaran
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        const Text(
+                                          'Total Pendapatan',
+                                          style: TextStyle(
+                                            color: Color(0xFFD9ECE0),
+                                            fontSize: 12,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 4),
+                                        if (hasHarvest)
+                                          AnimatedCountUp(
+                                            value: totalRevenue,
+                                            formatter: AppFormatters.currency,
+                                            style: AppTextStyles.money(
+                                              size: 15.5,
+                                              color: Colors.white,
+                                              weight: FontWeight.w700,
+                                            ),
+                                          )
+                                        else
+                                          const Text(
+                                            'Belum Panen',
+                                            style: TextStyle(
+                                              fontFamily:
+                                                  AppTheme.headingFont,
+                                              color: Colors.white,
+                                              fontSize: 15,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                                  Container(
+                                    width: 1,
+                                    height: 34,
+                                    color: Colors.white24,
+                                    margin: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                    ),
+                                  ),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        const Text(
+                                          'Total Pengeluaran',
+                                          style: TextStyle(
+                                            color: Color(0xFFD9ECE0),
+                                            fontSize: 12,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 4),
+                                        AnimatedCountUp(
+                                          value: totalAllExpenses,
+                                          formatter: AppFormatters.currency,
+                                          style: AppTextStyles.money(
+                                            size: 15.5,
+                                            color: Colors.white,
+                                            weight: FontWeight.w700,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
                                 ],
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
                     const SizedBox(height: AppSpacing.md),
 
-                    // 3. Baris Ringkasan Musim Tanam Aktif & Jumlah Lahan
+                    // 3. Baris Ringkasan Musim Tanam Aktif & Jumlah Lahan (Hallmark Craft § 9: Stat tanpa icon tile)
                     StaggeredEntrance(
                       index: 2,
                       child: Row(
                         children: [
                           Expanded(
                             child: SoftCard(
-                              radius: AppRadius.xl,
+                              radius: AppRadius.lg,
                               padding: const EdgeInsets.all(AppSpacing.md),
                               onTap: () {
                                 if (primaryCycle != null) {
@@ -510,37 +492,16 @@ class HomeScreen extends StatelessWidget {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Row(
-                                    children: [
-                                      Container(
-                                        padding: const EdgeInsets.all(8),
-                                        decoration: BoxDecoration(
-                                          color: colors.accentTint,
-                                          borderRadius: BorderRadius.circular(
-                                            AppRadius.sm,
-                                          ),
-                                        ),
-                                        child: const Icon(
-                                          Icons.calendar_today_rounded,
-                                          size: 17,
-                                          color: AppTheme.darkGreen,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Expanded(
-                                        child: Text(
-                                          'Musim Aktif',
-                                          style: TextStyle(
-                                            fontSize: 12.5,
-                                            color: colors.textSecondary,
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                      ),
-                                    ],
+                                  Text(
+                                    'Musim Aktif',
+                                    style: TextStyle(
+                                      fontSize: 12.5,
+                                      color: colors.textSecondary,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                    overflow: TextOverflow.ellipsis,
                                   ),
-                                  const SizedBox(height: 12),
+                                  const SizedBox(height: 8),
                                   Text(
                                     primaryCycle != null
                                         ? primaryCycle.name
@@ -548,8 +509,11 @@ class HomeScreen extends StatelessWidget {
                                     style: TextStyle(
                                       fontFamily: AppTheme.headingFont,
                                       fontSize: 16,
-                                      fontWeight: FontWeight.w800,
+                                      fontWeight: FontWeight.w700,
                                       color: colors.textPrimary,
+                                      fontFeatures: const [
+                                        FontFeature.tabularFigures(),
+                                      ],
                                     ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
@@ -573,50 +537,32 @@ class HomeScreen extends StatelessWidget {
                           const SizedBox(width: AppSpacing.sm),
                           Expanded(
                             child: SoftCard(
-                              radius: AppRadius.xl,
+                              radius: AppRadius.lg,
                               padding: const EdgeInsets.all(AppSpacing.md),
                               onTap: () => onNavigateTab(1),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Row(
-                                    children: [
-                                      Container(
-                                        padding: const EdgeInsets.all(8),
-                                        decoration: BoxDecoration(
-                                          color: colors.accentTint,
-                                          borderRadius: BorderRadius.circular(
-                                            AppRadius.sm,
-                                          ),
-                                        ),
-                                        child: const Icon(
-                                          Icons.landscape_rounded,
-                                          size: 17,
-                                          color: AppTheme.darkGreen,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Expanded(
-                                        child: Text(
-                                          'Jumlah Lahan',
-                                          style: TextStyle(
-                                            fontSize: 12.5,
-                                            color: colors.textSecondary,
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                      ),
-                                    ],
+                                  Text(
+                                    'Jumlah Lahan',
+                                    style: TextStyle(
+                                      fontSize: 12.5,
+                                      color: colors.textSecondary,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                    overflow: TextOverflow.ellipsis,
                                   ),
-                                  const SizedBox(height: 12),
+                                  const SizedBox(height: 8),
                                   Text(
                                     '${plots.length} Lahan',
                                     style: TextStyle(
                                       fontFamily: AppTheme.headingFont,
                                       fontSize: 16,
-                                      fontWeight: FontWeight.w800,
+                                      fontWeight: FontWeight.w700,
                                       color: colors.textPrimary,
+                                      fontFeatures: const [
+                                        FontFeature.tabularFigures(),
+                                      ],
                                     ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
@@ -627,6 +573,9 @@ class HomeScreen extends StatelessWidget {
                                     style: TextStyle(
                                       fontSize: 12.5,
                                       color: colors.textSecondary,
+                                      fontFeatures: const [
+                                        FontFeature.tabularFigures(),
+                                      ],
                                     ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
@@ -1007,42 +956,52 @@ class HomeScreen extends StatelessWidget {
   ) {
     showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
       backgroundColor: AppTheme.surfaceWhite,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
       ),
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text(
-                  'Pengingat Kegiatan',
-                  style: TextStyle(
-                    fontFamily: AppTheme.headingFont,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                TextButton.icon(
-                  onPressed: () {
-                    Navigator.pop(ctx);
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const ScheduledRemindersScreen(),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Expanded(
+                    child: Text(
+                      'Pengingat Kegiatan',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontFamily: AppTheme.headingFont,
+                        fontSize: 17.5,
+                        fontWeight: FontWeight.w700,
                       ),
-                    );
-                  },
-                  icon: const Icon(Icons.alarm_add_rounded, size: 18),
-                  label: const Text('Kelola Jadwal'),
-                ),
-              ],
-            ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  TextButton.icon(
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      visualDensity: VisualDensity.compact,
+                    ),
+                    onPressed: () {
+                      Navigator.pop(ctx);
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const ScheduledRemindersScreen(),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.alarm_add_rounded, size: 17),
+                    label: const Text('Kelola Jadwal'),
+                  ),
+                ],
+              ),
             const SizedBox(height: 8),
             if (notifications.isEmpty)
               const CornEmptyState(
@@ -1090,7 +1049,8 @@ class HomeScreen extends StatelessWidget {
                   },
                 ),
               ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -1128,7 +1088,7 @@ class _QuickActionBtn extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     return SizedBox(
-      width: 132,
+      width: 138,
       child: SoftCard(
         radius: AppRadius.lg,
         padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
@@ -1137,16 +1097,8 @@ class _QuickActionBtn extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              width: 42,
-              height: 42,
-              decoration: BoxDecoration(
-                color: colors.accentTint,
-                borderRadius: BorderRadius.circular(13),
-              ),
-              child: Icon(icon, color: AppTheme.darkGreen, size: 22),
-            ),
-            const SizedBox(height: 12),
+            Icon(icon, color: AppTheme.darkGreen, size: 20),
+            const SizedBox(height: 10),
             Text(
               label,
               maxLines: 1,
@@ -1154,7 +1106,7 @@ class _QuickActionBtn extends StatelessWidget {
               style: TextStyle(
                 fontFamily: AppTheme.headingFont,
                 fontSize: 13,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 color: colors.textPrimary,
               ),
             ),
@@ -1165,8 +1117,8 @@ class _QuickActionBtn extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w500,
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w400,
                   color: colors.textSecondary,
                 ),
               ),

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../core/theme/app_theme.dart';
 import '../core/utils/formatters.dart';
+import '../models/app_models.dart';
 import '../services/app_data_service.dart';
 import '../services/pdf_report_service.dart';
 import '../widgets/app_form_dialogs.dart';
@@ -134,13 +135,15 @@ class PlotsScreen extends StatelessWidget {
                                             decoration: BoxDecoration(
                                               color: AppTheme.softMintGreen,
                                               borderRadius:
-                                                  BorderRadius.circular(12),
+                                                  BorderRadius.circular(
+                                                    AppRadius.sm,
+                                                  ),
                                             ),
                                             child: Text(
-                                              '${activeCycle.name} • ${activeCycle.cornVariety}',
+                                              '${activeCycle.name} (${activeCycle.cornVariety})',
                                               style: const TextStyle(
                                                 fontSize: 11.5,
-                                                fontWeight: FontWeight.w700,
+                                                fontWeight: FontWeight.w600,
                                                 color:
                                                     AppTheme.primaryDarkGreen,
                                               ),
@@ -307,11 +310,13 @@ class PlotDetailScreen extends StatelessWidget {
           body: ListView(
             padding: const EdgeInsets.all(20),
             children: [
-              // Banner Foto Lahan atau Ilustrasi Ladang Jagung di Atas
+              // Banner Foto Lahan (Bisa Diketuk untuk Pratinjau Layar Penuh / Zoom)
               _PlotPhotoOrBanner(
                 photoPath: plot.photoPath,
-                height: 175,
-                borderRadius: BorderRadius.circular(20),
+                height: 210,
+                borderRadius: BorderRadius.circular(AppRadius.xl),
+                enableFullScreenPreview: true,
+                title: plot.name,
               ),
               const SizedBox(height: 16),
 
@@ -437,7 +442,7 @@ class PlotDetailScreen extends StatelessWidget {
                                     ),
                                     const SizedBox(height: 2),
                                     Text(
-                                      '${AppFormatters.date(c.plantingDate)} – ${AppFormatters.date(c.actualHarvestDate ?? c.estimatedHarvestDate)}',
+                                      '${AppFormatters.date(c.plantingDate)} s/d ${AppFormatters.date(c.actualHarvestDate ?? c.estimatedHarvestDate)}',
                                       style: const TextStyle(
                                         fontSize: 12,
                                         color: AppTheme.textSecondary,
@@ -479,6 +484,26 @@ class PlotDetailScreen extends StatelessWidget {
                                           : AppTheme.textSecondary,
                                     ),
                                   ],
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              IconButton(
+                                tooltip: 'Hapus Musim Tanam',
+                                visualDensity: VisualDensity.compact,
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(
+                                  minWidth: 36,
+                                  minHeight: 36,
+                                ),
+                                onPressed: () => _confirmAndDeleteCycle(
+                                  context,
+                                  service,
+                                  c,
+                                ),
+                                icon: const Icon(
+                                  Icons.delete_outline_rounded,
+                                  size: 20,
+                                  color: AppTheme.dangerRed,
                                 ),
                               ),
                             ],
@@ -637,69 +662,98 @@ class CycleDetailScreen extends StatelessWidget {
                 },
                 icon: const Icon(Icons.picture_as_pdf_outlined),
               ),
+              IconButton(
+                tooltip: 'Hapus Musim Tanam',
+                onPressed: () => _confirmAndDeleteCycle(
+                  context,
+                  service,
+                  cycle,
+                  popAfterDelete: true,
+                ),
+                icon: const Icon(
+                  Icons.delete_outline_rounded,
+                  color: AppTheme.dangerRed,
+                ),
+              ),
             ],
           ),
           body: ListView(
             padding: const EdgeInsets.all(20),
             children: [
-              // Kartu Header Hijau Tua Musim Tanam (Persis Gambar Referensi Baris 2 Kolom 1)
+              // Kartu Header Hijau Tua Musim Tanam (Hallmark Gate 29 & 63: Solid surface, tanpa middle-dot & tanpa ilustrasi kartun)
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [AppTheme.primaryDarkGreen, AppTheme.leafGreen],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(20),
+                  color: AppTheme.primaryDarkGreen,
+                  borderRadius: BorderRadius.circular(AppRadius.xl),
                 ),
-                child: Row(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Text(
                             cycle.name,
                             style: const TextStyle(
+                              fontFamily: AppTheme.headingFont,
                               color: Colors.white,
                               fontSize: 20,
-                              fontWeight: FontWeight.w900,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            '${AppFormatters.date(cycle.plantingDate)} – ${AppFormatters.date(cycle.actualHarvestDate ?? cycle.estimatedHarvestDate)}',
-                            style: const TextStyle(
-                              color: Color(0xFFE8F5E9),
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            'Status : ${cycle.isActive ? "Aktif (${cycle.status})" : cycle.status} • Varietas: ${cycle.cornVariety}',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 13,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
-                          const SizedBox(height: 4),
-                          Text(
-                            cycle.actualDurationInDays != null
-                                ? 'Durasi aktual: ${cycle.actualDurationInDays} hari'
-                                : 'Umur tanaman: ${cycle.ageInDays} hari • Sisa ${cycle.daysRemainingToEstimatedHarvest} hari menuju perkiraan panen',
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(AppRadius.sm),
+                          ),
+                          child: Text(
+                            cycle.isActive
+                                ? 'Aktif (${cycle.status})'
+                                : cycle.status,
                             style: const TextStyle(
-                              color: Color(0xFFC8E6C9),
-                              fontSize: 11.5,
+                              color: Colors.white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
-                        ],
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      '${AppFormatters.date(cycle.plantingDate)} s/d ${AppFormatters.date(cycle.actualHarvestDate ?? cycle.estimatedHarvestDate)}',
+                      style: const TextStyle(
+                        color: Color(0xFFDCE6DF),
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
-                    const SizedBox(width: 10),
-                    const CornBrandLogo(size: 56),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Varietas ${cycle.cornVariety}',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      cycle.actualDurationInDays != null
+                          ? 'Durasi aktual ${cycle.actualDurationInDays} hari'
+                          : 'Umur tanaman ${cycle.ageInDays} hari (sisa ${cycle.daysRemainingToEstimatedHarvest} hari menuju perkiraan panen)',
+                      style: const TextStyle(
+                        color: Color(0xFFC8D8CE),
+                        fontSize: 12,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -812,7 +866,7 @@ class CycleDetailScreen extends StatelessWidget {
                                             ),
                                             const SizedBox(height: 2),
                                             Text(
-                                              '${AppFormatters.date(act.date)} • ${act.activityType}',
+                                              '${AppFormatters.date(act.date)}, ${act.activityType}',
                                               style: const TextStyle(
                                                 fontSize: 12.5,
                                                 color: AppTheme.textSecondary,
@@ -898,16 +952,79 @@ class CycleDetailScreen extends StatelessWidget {
   }
 }
 
+Future<void> _confirmAndDeleteCycle(
+  BuildContext context,
+  AppDataService service,
+  PlantingCycleModel cycle, {
+  bool popAfterDelete = false,
+}) async {
+  final confirm = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: const Text('Hapus Musim Tanam?'),
+      content: Text(
+        'Hapus "${cycle.name}" beserta seluruh jadwal kegiatan, pengeluaran, dan data panen pada musim tanam ini?',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, false),
+          child: const Text('Batal'),
+        ),
+        ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppTheme.dangerRed,
+            foregroundColor: Colors.white,
+          ),
+          onPressed: () => Navigator.pop(ctx, true),
+          child: const Text('Hapus'),
+        ),
+      ],
+    ),
+  );
+  if (confirm == true && context.mounted) {
+    await service.deletePlantingCycle(cycle.id);
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Musim tanam "${cycle.name}" berhasil dihapus.'),
+        ),
+      );
+      if (popAfterDelete) {
+        Navigator.pop(context);
+      }
+    }
+  }
+}
+
 class _PlotPhotoOrBanner extends StatelessWidget {
   final String? photoPath;
   final double height;
   final BorderRadius borderRadius;
+  final bool enableFullScreenPreview;
+  final String? title;
 
   const _PlotPhotoOrBanner({
     required this.photoPath,
     required this.height,
     required this.borderRadius,
+    this.enableFullScreenPreview = false,
+    this.title,
   });
+
+  bool _isDataUri(String? path) =>
+      path != null && path.trim().startsWith('data:image/');
+
+  bool _isNetworkUrl(String? path) =>
+      path != null &&
+      (path.trim().startsWith('http://') || path.trim().startsWith('https://'));
+
+  Uint8List? _decodeDataUri(String path) {
+    try {
+      return UriData.parse(path).contentAsBytes();
+    } catch (_) {
+      return null;
+    }
+  }
 
   bool _canShowFile(String? path) {
     if (kIsWeb || path == null || path.trim().isEmpty) return false;
@@ -918,23 +1035,146 @@ class _PlotPhotoOrBanner extends StatelessWidget {
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    if (_canShowFile(photoPath)) {
-      return ClipRRect(
-        borderRadius: borderRadius,
-        child: Image.file(
-          File(photoPath!),
-          height: height,
+  Widget? _buildImageWidget(BoxFit fit, {double? targetHeight}) {
+    final path = photoPath?.trim();
+    if (path == null || path.isEmpty) return null;
+
+    if (_isDataUri(path)) {
+      final bytes = _decodeDataUri(path);
+      if (bytes != null) {
+        return Image.memory(
+          bytes,
+          height: targetHeight,
           width: double.infinity,
-          fit: BoxFit.cover,
+          fit: fit,
           errorBuilder: (_, _, _) => CornFieldIllustrationBanner(
-            height: height,
+            height: targetHeight ?? height,
             borderRadius: borderRadius,
           ),
+        );
+      }
+    }
+
+    if (_isNetworkUrl(path)) {
+      return Image.network(
+        path,
+        height: targetHeight,
+        width: double.infinity,
+        fit: fit,
+        errorBuilder: (_, _, _) => CornFieldIllustrationBanner(
+          height: targetHeight ?? height,
+          borderRadius: borderRadius,
         ),
       );
     }
+
+    if (_canShowFile(path)) {
+      return Image.file(
+        File(path),
+        height: targetHeight,
+        width: double.infinity,
+        fit: fit,
+        errorBuilder: (_, _, _) => CornFieldIllustrationBanner(
+          height: targetHeight ?? height,
+          borderRadius: borderRadius,
+        ),
+      );
+    }
+
+    return null;
+  }
+
+  void _openFullScreenPreview(BuildContext context, Widget fullImage) {
+    showDialog(
+      context: context,
+      barrierColor: Colors.black87,
+      builder: (ctx) => Dialog.fullscreen(
+        backgroundColor: Colors.black,
+        child: Scaffold(
+          backgroundColor: Colors.black,
+          appBar: AppBar(
+            backgroundColor: Colors.black,
+            foregroundColor: Colors.white,
+            title: Text(
+              title ?? 'Foto Lahan',
+              style: const TextStyle(color: Colors.white),
+            ),
+            leading: IconButton(
+              icon: const Icon(Icons.close_rounded, color: Colors.white),
+              onPressed: () => Navigator.pop(ctx),
+            ),
+          ),
+          body: Center(
+            child: InteractiveViewer(
+              minScale: 0.8,
+              maxScale: 4.0,
+              child: fullImage,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final imageWidget = _buildImageWidget(BoxFit.cover, targetHeight: height);
+    if (imageWidget != null) {
+      final clipped = ClipRRect(
+        borderRadius: borderRadius,
+        child: Stack(
+          children: [
+            imageWidget,
+            if (enableFullScreenPreview)
+              Positioned(
+                right: 10,
+                bottom: 10,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.58),
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
+                  ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.zoom_in_rounded,
+                        size: 15,
+                        color: Colors.white,
+                      ),
+                      SizedBox(width: 4),
+                      Text(
+                        'Perbesar',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
+      );
+
+      if (enableFullScreenPreview) {
+        final fullImage = _buildImageWidget(BoxFit.contain);
+        if (fullImage != null) {
+          return GestureDetector(
+            onTap: () => _openFullScreenPreview(context, fullImage),
+            child: clipped,
+          );
+        }
+      }
+      return clipped;
+    }
+
     return CornFieldIllustrationBanner(
       height: height,
       borderRadius: borderRadius,
