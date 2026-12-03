@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "476827582397",
+    "project_id": "tanijagung-29bf9",
+    "storage_bucket": "tanijagung-29bf9.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:476827582397:android:ce396f36dc3edd47a21cd4",
+        "android_client_info": {
+          "package_name": "id.tanijagung.app.tanijagung"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAKOzkhQlghPrjRJvqAfGDWqF6H6lLQUQY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
