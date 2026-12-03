@@ -89,4 +89,13 @@ class AppConstants {
     'orang',
     'porsi',
   ];
+
+  // Konfigurasi Prakiraan Cuaca Publik BMKG (Gratis tanpa API key)
+  static const String bmkgApiBaseUrl =
+      'https://api.bmkg.go.id/publik/prakiraan-cuaca';
+  static const String bmkgAdm4Code = '12.71.11.1005';
+  static const String bmkgDefaultLocationLabel = 'Gedung Johor - Medan Johor';
+  static const String bmkgAttributionText = 'Sumber data: BMKG';
+  static const int bmkgCacheTtlHours = 3;
+  static const int bmkgRequestTimeoutSeconds = 12;
 }
